@@ -1,0 +1,52 @@
+name: Gerar APK Vida Local
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: npm run check
+      - run: npm run test:all
+      - run: npm run build:android-assets
+      - name: Compilar APK e conferir Android
+        run: gradle --no-daemon -p android :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+      - name: Conferir assinatura e separar APK
+        run: |
+          mkdir -p entrega-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk entrega-apk/VidaLocal-2.5.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs entrega-apk/VidaLocal-2.5.0.apk
+          sha256sum entrega-apk/VidaLocal-2.5.0.apk > entrega-apk/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidaLocal-APK
+          path: entrega-apk/
+          retention-days: 90
+      - name: Habilitar aceleracao do emulador
+        run: |
+          sudo chmod 666 /dev/kvm
+      - name: Testar tablet offline em retrato e paisagem
+        run: bash scripts/test-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VidaLocal-verificacao-tablet
+          path: |
+            android-qa/
+            android/app/build/reports/
+            android/app/build/outputs/androidTest-results/
+            /tmp/vida-emulator.log
+          retention-days: 30
