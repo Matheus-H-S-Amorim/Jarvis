@@ -10,9 +10,9 @@ Um calendário de uma única página, com zoom entre anos, meses e semanas. Sem 
 - **Ocultar dias:** na visão **Anos**, mostra apenas anos, meses e pequenas referências às semanas. **Mostrar dias** restaura o calendário completo. A preferência é salva.
 - **Dias:** pressione e arraste pelos dias para colorir e anotar o intervalo. As notas aparecem ao passar o mouse ou focar os dias.
 - **Meses:** ative **Selecionar meses** e arraste de um mês a outro. Ao soltar, escolha uma cor e um rótulo para o contorno. Intervalos podem atravessar anos. O pequeno quadrado ao lado de cada mês também abre o editor, com campos de início e fim acessíveis pelo teclado.
-- **Até três contornos por mês**, independentes das cores dos dias. A mesma seleção pode abranger vários meses. Clique no quadrado do mês para encontrar, editar ou remover um contorno existente. Seus rótulos aparecem ao passar o mouse pela área do mês.
+- **Até três contornos por mês**, independentes das cores dos dias. Cada seleção tem uma única borda externa contínua de 4,5 px ao redor de todos os seus meses, sem divisões internas. Ao mudar de linha ou ano, passagens pelos espaços do calendário mantêm a área conectada. O traçado se adapta ao tamanho da tela e ao modo de ocultar dias. A mesma seleção pode abranger vários meses. Clique no quadrado do mês para encontrar, editar ou remover um contorno existente; clicar ou pressionar Enter na linha também abre a edição. Seus rótulos aparecem ao passar o mouse pela área do mês.
 - **Lista do mês:** o ícone de lista continua disponível para planos com caixas de conclusão.
-- O som discreto pode ser desativado. A preferência de reduzir movimentos é respeitada.
+- Há sons discretos de seleção, abertura, digitação, cliques e confirmação de salvamento. A digitação tem um limite de frequência para não produzir sons em excesso. Todos os efeitos respeitam o botão de som e podem ser desativados. A preferência de reduzir movimentos é respeitada.
 
 ## Entrada e dados locais
 

@@ -5,7 +5,7 @@ import {webcrypto} from 'node:crypto';
 const nodes=new Map(),stored=new Map();let reads=0;
 function node(){return{value:'',style:{setProperty(){}},classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},getAttribute(){},replaceChildren(){},focus(){},close(){},showModal(){},getBoundingClientRect(){return{x:0,y:0,width:0,height:0}}}}
 const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},querySelectorAll(){return[]},addEventListener(){},body:node(),documentElement:node()};
-const context=vm.createContext({document,window:{addEventListener(){}},crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,structuredClone,btoa,atob,console,setTimeout(){},clearTimeout(){},requestAnimationFrame(){},localStorage:{getItem(k){reads++;return stored.get(k)??null},setItem(k,v){stored.set(k,v)},removeItem(k){stored.delete(k)}}});
+const context=vm.createContext({performance:{now:()=>1000},document,window:{addEventListener(){}},crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,structuredClone,btoa,atob,console,setTimeout(){},clearTimeout(){},requestAnimationFrame(){},localStorage:{getItem(k){reads++;return stored.get(k)??null},setItem(k,v){stored.set(k,v)},removeItem(k){stored.delete(k)}}});
 vm.runInContext(readFileSync(new URL('./app.js',import.meta.url),'utf8'),context);
 assert.equal(reads,0,'Do not read or migrate private data before login');
 const run=code=>vm.runInContext(code,context);
@@ -34,5 +34,39 @@ assert.ok(stored.has('jarvis.calendar.v2'),'Migration does not delete originals 
 run('vaultKey=testKey;vaultSalt=testSalt');
 assert.equal(run('persist(validData(fixture))'),true);await run('saveQueue');
 assert.equal(JSON.stringify([...stored.get('jarvis.calendar.vault.v1')]).includes('PRIVATE'),false);
-assert.equal(run('pendingWrites'),0);
+assert.equal(run('pendingWrites'),0);assert.equal(run('saveFailed'),false);
 console.log('Passed: current year, dates, legacy migration, three-outline limit, validation, encrypted round trip, wrong-password/tamper rejection, fresh IVs, encrypted persistence.');
+
+// Topology: selected months share one outside boundary, with no internal seams.
+function loops(path){return(path.match(/M/g)||[]).length}
+function area(path){return path.split('M').filter(Boolean).reduce((sum,part)=>{const points=part.replace('Z','').split('L').map(p=>p.split(' ').map(Number));return sum+Math.abs(points.reduce((a,p,i)=>{const q=points[(i+1)%points.length];return a+p[0]*q[1]-q[0]*p[1]},0)/2)},0)}
+assert.equal(area(run('rectUnionPath([{x:0,y:0,w:20,h:20},{x:10,y:0,w:20,h:20}])')),600);
+assert.equal(run('rectUnionPath([{x:0,y:0,w:20,h:20},{x:10,y:0,w:20,h:20}])').match(/L/g).length,3,'No seam between neighboring rectangles');
+run("function gridCells(start,end,columns=3,year='2026',dx=0,dy=0){return Array.from({length:end-start+1},(_,j)=>{const i=start+j;return{key:year+'-'+String(i+1).padStart(2,'0'),year,x:dx+i%columns*120,y:dy+40+Math.floor(i/columns)*100,w:100,h:80,card:{x:dx-15,y:dy,w:columns*120+10,h:450}}})}");
+for(const [label,code] of [
+ ['same row',"gridCells(0,2)"],
+ ['wrapped diagonal pair',"gridCells(2,3)"],
+ ['partial rows',"gridCells(1,4)"],
+ ['full year',"gridCells(0,11)"],
+ ['four-column layout',"gridCells(2,7,4)"],
+ ['year cards side by side',"[...gridCells(10,11),...gridCells(0,1,3,'2027',420,0)]"],
+ ['year cards on next row',"[...gridCells(10,11,3,'2026',420,0),...gridCells(0,1,3,'2027',0,500)]"]
+])for(let slot=0;slot<3;slot++){
+ const path=run(`rectUnionPath(bandRectangles(${code},${slot}))`);
+ assert.equal(loops(path),1,`${label}, outline ${slot}: exactly one connected boundary`);
+ assert.ok(area(path)>0,`${label}: nonempty area`);
+}
+run("const overlapping=[{id:'a',startMonth:'2026-01',endMonth:'2026-03'},{id:'b',startMonth:'2026-02',endMonth:'2026-05'},{id:'c',startMonth:'2026-03',endMonth:'2026-04'},{id:'d',startMonth:'2026-06',endMonth:'2026-07'}];const slots=outlineSlots(overlapping)");
+assert.equal(run("new Set(['a','b','c'].map(id=>slots.get(id))).size"),3,'Separate lanes for overlapping periods');
+assert.equal(run("slots.get('d')"),0,'Reuse lanes after a period ends');
+
+// Audio respects mute, throttles typing and plays confirmation tones.
+let oscillators=0,clock=1000;
+const parameter={setValueAtTime(){},exponentialRampToValueAtTime(){}};
+class AudioContextMock{state='running';currentTime=1;destination={};createOscillator(){oscillators++;return{frequency:parameter,connect(){},start(){},stop(){}}}createGain(){return{gain:parameter,connect(){}}}}
+context.window.AudioContext=AudioContextMock;context.performance={now:()=>clock};
+run("data.sound=false;sound('save');sound('type');sound('select')");assert.equal(oscillators,0,'Mute silences every event');
+run("data.sound=true;sound('type');sound('type')");assert.equal(oscillators,1,'Typing burst is throttled');
+clock+=100;run("sound('type')");assert.equal(oscillators,2);
+run("sound('save')");assert.equal(oscillators,4,'Save plays a gentle two-tone confirmation');
+console.log('Passed: continuous month boundaries across rows/years, three overlap lanes, mute and typing throttling.');
