@@ -14,13 +14,13 @@ jobs:
           node-version: '24'
       - name: Conferir e importar os fontes
         run: |
-          echo '83552f2415a23fd2aadba721bcbbc6cf2f80911d9f3463f32813ac6537a62e8c  vida-local-integration.zip' | sha256sum --check
+          echo 'b5da89f2424a39cf9dbff34d43b0e441629fac649fb484ef5bab4bb1505be706  vida-local-manual.zip' | sha256sum --check
           python3 - <<'PY'
           from zipfile import ZipFile
           from pathlib import PurePosixPath
-          roots = {'public', 'lib', 'tests', 'scripts', 'calendario', 'docs'}
+          roots = {'public', 'lib', 'tests', 'scripts', 'calendario', 'docs', 'android'}
           files = {'index.html', 'README.md', 'package.json', 'server.mjs', 'iniciar.mjs', 'parar.mjs', 'INICIAR.cmd', 'ENCERRAR.cmd', '.gitignore', '.nojekyll'}
-          with ZipFile('vida-local-integration.zip') as archive:
+          with ZipFile('vida-local-manual.zip') as archive:
               assert archive.testzip() is None
               for entry in archive.infolist():
                   path = PurePosixPath(entry.filename)
@@ -29,15 +29,7 @@ jobs:
                   assert path.parts[0] in roots or path.as_posix() in files
               archive.extractall('.')
           PY
-          git rm --ignore-unmatch app.js style.css tests.mjs
-          git rm vida-local-integration.zip
+          git rm vida-local-manual.zip
       - run: npm run check
       - run: npm run test:all
       - run: npm run build:pages
-      - name: Salvar projeto integrado no repositorio
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --all
-          git commit -m 'Integrate Vida Local home and visual calendar'
-          git push origin HEAD:main
