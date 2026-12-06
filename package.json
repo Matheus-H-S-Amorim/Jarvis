@@ -1,16 +1,17 @@
 {
   "name": "vida-local",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "type": "module",
   "description": "Gestor pessoal local de finanças, rotina, casa, leitura, alimentação e saúde.",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check public/task-state.js && node --check public/taskboard.js && node --check public/english.js && node --check public/theme.js && node --check public/nutrition.js && node --check public/nutrition-ui.js && node --check public/assistant.js && node --check public/local-assistant.js && node --check lib/storage.mjs && node --check lib/gemini.mjs && node --check server.mjs && node --check iniciar.mjs && node --check lib/state.mjs && node --check public/app.js && node --check public/core.js && node --check public/finance.js && node --check public/life.js && node --check public/planners.js && node --check public/workout.js && node --check public/navigation.js && node --check public/orb-drag.js && node --check public/rest-timer.js && node --check public/platform.js && node --check public/browser-runtime.js && node --check public/browser-persistence.js && node --check calendario/app.js && node --check scripts/build-pages.mjs",
+    "check": "node --check public/task-state.js && node --check public/taskboard.js && node --check public/english.js && node --check public/theme.js && node --check public/nutrition.js && node --check public/nutrition-ui.js && node --check public/assistant.js && node --check public/local-assistant.js && node --check lib/storage.mjs && node --check lib/gemini.mjs && node --check server.mjs && node --check iniciar.mjs && node --check lib/state.mjs && node --check public/app.js && node --check public/core.js && node --check public/finance.js && node --check public/life.js && node --check public/planners.js && node --check public/workout.js && node --check public/navigation.js && node --check public/orb-drag.js && node --check public/rest-timer.js && node --check public/platform.js && node --check public/browser-runtime.js && node --check public/browser-persistence.js && node --check calendario/app.js && node --check scripts/build-pages.mjs && node --check public/portable-data.js && node --check public/preferences.js && node --check public/file-actions.js && node --check public/android-files.js && node --check scripts/build-android-assets.mjs",
     "test:calendar": "node calendario/tests.mjs",
     "test:all": "npm test && npm run test:calendar",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "build:android-assets": "node scripts/build-android-assets.mjs"
   },
   "engines": {
     "node": ">=22.13"

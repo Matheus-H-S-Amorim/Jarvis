@@ -4,9 +4,9 @@ import {readFile,readdir} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..');
-test('a página inicial liga ao calendário e preserva o armazenamento existente',async()=>{
+test('a página inicial liga ao calendário por sessão sem gravar registros no navegador',async()=>{
  const app=await readFile(path.join(root,'public/app.js'),'utf8'),calendar=await readFile(path.join(root,'calendario/app.js'),'utf8');
- assert.match(app,/Abrir calendário/);assert.match(app,/src="\.\/calendario\/"/);assert.match(calendar,/VAULT='jarvis\.calendar\.vault\.v1'/);assert.match(calendar,/event\.source!==window\.parent\|\|event\.origin!==location\.origin/);
+ assert.match(app,/Abrir calendário/);assert.match(app,/src="\.\/calendario\/"/);assert.doesNotMatch(calendar,/localStorage|sessionStorage|indexedDB/);assert.match(calendar,/jarvis:calendar-change/);assert.match(calendar,/event\.source!==window\.parent\|\|event\.origin!==location\.origin/);
  assert.match(await readFile(path.join(root,'index.html'),'utf8'),/name="vida-runtime" content="browser"/);
  assert.match(await readFile(path.join(root,'public/index.html'),'utf8'),/name="vida-runtime" content="local"/);
 });

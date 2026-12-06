@@ -26,7 +26,7 @@ async function readJSON(req){
  if(!req.headers['content-type']?.startsWith('application/json'))throw new Error('Envie dados em JSON.');
  let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>16384)throw new Error('Solicitação muito grande.')}const input=JSON.parse(body);if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Objeto inválido.');return input;
 }
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 let queue=Promise.resolve();
 function send(res,status,payload){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(payload))}
 const server=http.createServer(async(req,res)=>{
@@ -83,6 +83,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(url.pathname.startsWith('/api/'))return send(res,404,{error:'Rota não encontrada.'});
   if(req.method!=='GET' && req.method!=='HEAD')return send(res,405,{error:'Método não permitido.'});
+  if(url.pathname==='/lib/state.mjs'||url.pathname==='/public/task-state.js'){const content=await readFile(path.join(root,url.pathname.slice(1)));res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-cache'});return res.end(req.method==='HEAD'?undefined:content)}
   const calendarRoute=url.pathname.startsWith('/calendario/');
   const base=path.join(root,calendarRoute?'calendario':'public');
   const rawPath=calendarRoute?url.pathname.slice('/calendario'.length):url.pathname;

@@ -8,3 +8,10 @@ node_modules/
 .env
 .env.*
 test-results/
+android/.gradle/
+android/**/build/
+android/local.properties
+android/app/src/main/assets/www/
+*.keystore
+*.jks
+*.apk

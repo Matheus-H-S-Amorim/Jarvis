@@ -11,11 +11,12 @@
   <link rel="stylesheet" href="./public/taskboard.css">
   <link rel="stylesheet" href="./public/workout.css">
   <meta name="vida-runtime" content="browser">
-  <link rel="stylesheet" href="./public/portal.css?v=vida-integrada">
+  <link rel="stylesheet" href="./public/portal.css?v=arquivo-manual">
 </head>
 <body class="vida-locked">
-  <section id="vida-gate" class="vida-gate" aria-label="Entrada do Vida Local"><form id="vida-login" class="vida-login"><span class="vida-gate-brand">vida<span>local</span></span><h1>Um lugar para a sua vida.</h1><p>Entre para abrir seu espaço neste navegador.</p><label for="vida-user">Usuário</label><input id="vida-user" autocomplete="username" autocapitalize="none" value="matheus" required><label for="vida-password">Senha</label><input id="vida-password" type="password" autocomplete="current-password" required><p id="vida-login-error" role="alert"></p><button class="btn primary" id="vida-login-submit" type="submit">Entrar</button><small>Seus registros ficam criptografados neste navegador.<br>Sem sincronização automática entre aparelhos.</small></form></section>
+  <section id="vida-gate" class="vida-gate" aria-label="Entrada do Vida Local"><form id="vida-login" class="vida-login"><span class="vida-gate-brand">vida<span>local</span></span><h1>Um lugar para a sua vida.</h1><p>Abra sua sessão e importe o JSON mais recente para continuar.</p><label for="vida-user">Usuário</label><input id="vida-user" autocomplete="username" autocapitalize="none" value="matheus" required><label for="vida-password">Senha</label><input id="vida-password" type="password" autocomplete="current-password" required><p id="vida-login-error" role="alert"></p><button class="btn primary" id="vida-login-submit" type="submit">Entrar</button><small>Seus dados ficam apenas na sessão aberta.<br>Use Exportar tudo antes de fechar ou recarregar.</small></form></section>
   <div id="app"><p class="loading">Preparando seu espaço…</p></div>
+  <input type="file" id="portable-file" accept="application/json,.json" hidden>
   <dialog id="modal" aria-labelledby="modal-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./public/app.js"></script>

@@ -18,24 +18,14 @@ run("fixture.monthBands=[0,1,2].map(i=>({id:'b'+i,startMonth:'2026-01',endMonth:
 assert.throws(()=>run("validData({...fixture,monthBands:[...fixture.monthBands,{...fixture.monthBands[0],id:'fourth'}]})"),/três/);
 assert.throws(()=>run("validData({...fixture,yearNotes:{2026:9}})"),/ano/);
 assert.throws(()=>run("validData({...fixture,monthBands:[{...fixture.monthBands[0],startMonth:'2026-13'}]})"),/Contorno/);
-run("const testSalt=crypto.getRandomValues(new Uint8Array(16))");
-await run("deriveVault('test-only-secret',testSalt).then(k=>{globalThis.testKey=k})");
-assert.equal(run('testKey.extractable'),false);
-await run("encryptVault(fixture,testKey,testSalt).then(v=>{globalThis.envelope=v})");
-assert.equal(run("JSON.stringify(envelope).includes('PRIVATE')"),false);
-assert.equal(await run("decryptVault(envelope,testKey).then(v=>v.yearNotes['2026'])"),'PRIVATE YEAR NOTE');
-assert.notEqual(await run("encryptVault(fixture,testKey,testSalt).then(v=>v.iv)"),run('envelope.iv'),'Fresh nonce per encryption');
-await run("deriveVault('wrong-secret',testSalt).then(k=>{globalThis.wrongKey=k})");
-await assert.rejects(()=>run('decryptVault(envelope,wrongKey)'));
-await assert.rejects(()=>run("decryptVault({...envelope,iv:base64(new Uint8Array(12))},testKey)"));
-stored.set('jarvis.calendar.v2',JSON.stringify({version:2,notes:[],lists:{'2026-12':[{id:'i',text:'PREVIOUS PLAN',done:false}]},sound:false}));
-assert.equal(run("loadOldData().lists['2026-12'][0].text"),'PREVIOUS PLAN');
-assert.ok(stored.has('jarvis.calendar.v2'),'Migration does not delete originals before encrypted write succeeds');
-run('vaultKey=testKey;vaultSalt=testSalt');
-assert.equal(run('persist(validData(fixture))'),true);await run('saveQueue');
-assert.equal(JSON.stringify([...stored.get('jarvis.calendar.vault.v1')]).includes('PRIVATE'),false);
-assert.equal(run('pendingWrites'),0);assert.equal(run('saveFailed'),false);
-console.log('Passed: current year, dates, legacy migration, three-outline limit, validation, encrypted round trip, wrong-password/tamper rejection, fresh IVs, encrypted persistence.');
+// Editing works even when every browser persistence API is forbidden.
+context.localStorage={getItem(){throw Error('Storage forbidden')},setItem(){throw Error('Storage forbidden')}};
+context.window.parent={postMessage(message){context.lastMessage=message}};context.location={origin:'https://example.test'};
+run('calendarActive=true;calendarRevision=0;calendarGeneration=4');
+assert.equal(run('persist(validData(fixture))'),true);
+assert.equal(context.lastMessage.type,'jarvis:calendar-change');assert.equal(context.lastMessage.generation,4);assert.equal(context.lastMessage.revision,0);
+assert.equal(context.lastMessage.calendar.yearNotes['2026'],'PRIVATE YEAR NOTE');assert.equal(run('calendarRevision'),1);
+console.log('Passed: dates, calendar validation, session changes without browser storage, and parent-session revision.');
 
 // Topology: selected months share one outside boundary, with no internal seams.
 function loops(path){return(path.match(/M/g)||[]).length}

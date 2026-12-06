@@ -1,7 +1,8 @@
+import {readPreferences,setPreference} from './preferences.js';
 import {actions,button,toast} from './core.js';
 let timer={remaining:90,end:0,finished:false},audio=null,nodes=[],scheduled=false;
-try{const saved=JSON.parse(sessionStorage.getItem('vida-rest-timer'));if(saved&&Number.isFinite(saved.remaining)&&saved.remaining>=0&&saved.remaining<=86400&&Number.isFinite(saved.end)&&typeof saved.finished==='boolean')timer=saved}catch{}
-const save=()=>{try{sessionStorage.setItem('vida-rest-timer',JSON.stringify(timer))}catch{}};
+timer=readPreferences().restTimer;
+const save=()=>setPreference('restTimer',timer);
 const remaining=()=>timer.end?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):timer.remaining;
 const display=()=>{const s=remaining();return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function stopSound(){for(const n of nodes)try{n.stop()}catch{}nodes=[];scheduled=false}
@@ -18,3 +19,5 @@ document.addEventListener('vida:render',()=>queueMicrotask(refresh));
 setInterval(()=>{if(timer.end&&remaining()===0){timer={remaining:0,end:0,finished:true};if(!scheduled)beep();scheduled=false;save()}refresh()},250);
 
 document.addEventListener('vida:shutdown',()=>{timer.remaining=remaining();timer.end=0;timer.finished=false;stopSound();save();refresh()});
+
+document.addEventListener('vida:preferences-restored',()=>{stopSound();timer=readPreferences().restTimer;refresh()});

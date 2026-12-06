@@ -10,3 +10,5 @@
 .month.outlined{padding-left:18px;padding-right:18px}@media(max-width:760px){.hide-days .mini-months .month.outlined{padding-left:18px;padding-right:18px}.years:not(.hide-days) .mini-months{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .vida-back{font-size:13px;color:var(--accent);text-decoration:none;margin-right:auto;margin-left:15px}.embedded-calendar .vida-back{display:none}
+@media(pointer:coarse){.icon,.list-button{min-width:38px;min-height:38px}.toggle-control,.today,.view-select select{min-height:42px}.swatch{width:27px;height:27px}.day{min-height:30px}.months .day,.weeks .day{min-height:42px}.month-title{font-size:14px}.topbar{height:auto;min-height:84px;padding-block:12px;flex-wrap:wrap;gap:10px}.toolbar{flex-wrap:wrap;gap:10px}.year-card{padding:20px}.mini-months{gap:20px 16px}dialog{max-height:90dvh;overflow:auto}textarea,input,select{font-size:16px}}
+@media(pointer:coarse) and (max-width:950px){.years{grid-template-columns:minmax(0,1fr)}.mini-months{grid-template-columns:repeat(2,minmax(0,1fr))}.day{height:34px}.year-card{padding:18px}main{padding-inline:16px}.hint{font-size:12px}}

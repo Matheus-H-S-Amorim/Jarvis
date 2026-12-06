@@ -1,0 +1,185 @@
+package br.com.matheus.vidalocal;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Message;
+import android.view.View;
+import android.webkit.CookieManager;
+import android.webkit.JsResult;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.webkit.JavaScriptReplyProxy;
+import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+import org.json.JSONObject;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** The complete static app is bundled; records only leave memory through SAF. */
+public class MainActivity extends Activity {
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final String HOME = "https://" + HOST + "/assets/www/index.html";
+    private static final int PICK_FILE = 100, EXPORT_JSON = 101;
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private String exportJson, exportId;
+    private JavaScriptReplyProxy exportReply;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(248, 248, 245));
+        web.setId(1001);
+        web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        setContentView(web);
+        // Android 15 edge-to-edge: leave room for status/navigation bars and IME.
+        web.setOnApplyWindowInsetsListener((view, insets) -> {
+            view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(), insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        web.requestApplyInsets();
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(false);
+        settings.setDatabaseEnabled(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true); // only URIs explicitly chosen in the picker
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setBuiltInZoomControls(false);
+        settings.setTextZoom(100);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        CookieManager.getInstance().setAcceptCookie(false);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
+        WebViewAssetLoader assets = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return assets.shouldInterceptRequest(request.getUrl()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if ("https".equals(uri.getScheme()) && HOST.equals(uri.getHost())) return false;
+                if (request.isForMainFrame()) openExternal(uri);
+                return true;
+            }
+        });
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(web, "VidaLocalFiles", Collections.singleton("https://" + HOST),
+                (view, message, sourceOrigin, isMainFrame, reply) -> {
+                    if (!isMainFrame || !"https".equals(sourceOrigin.getScheme()) || !HOST.equals(sourceOrigin.getHost())) return;
+                    handleMessage(message.getData(), reply);
+                });
+        } else {
+            new AlertDialog.Builder(this).setTitle("Atualize o Android System WebView").setMessage("A exportação de JSON requer uma versão atual do Android System WebView. Atualize-o na Play Store antes de usar o aplicativo.").setPositiveButton("Fechar", (dialog, which) -> finish()).setCancelable(false).show();
+        }
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent intent = params.createIntent();
+                intent.setAction(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try { startActivityForResult(intent, PICK_FILE); }
+                catch (ActivityNotFoundException error) { fileCallback.onReceiveValue(null); fileCallback = null; }
+                return true;
+            }
+            @Override public boolean onJsBeforeUnload(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this).setTitle("Alterações não exportadas")
+                    .setMessage("Exporte seu JSON antes de sair para guardar as alterações.")
+                    .setPositiveButton("Continuar no app", (dialog, which) -> result.cancel())
+                    .setNegativeButton("Sair sem exportar", (dialog, which) -> result.confirm())
+                    .setOnCancelListener(dialog -> result.cancel()).show();
+                return true;
+            }
+            @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean gesture, Message message) {
+                if (!gesture) return false;
+                WebView popup = new WebView(MainActivity.this);
+                popup.setWebViewClient(new WebViewClient() {
+                    @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) { openExternal(request.getUrl()); child.destroy(); return true; }
+                });
+                ((WebView.WebViewTransport) message.obj).setWebView(popup); message.sendToTarget(); return true;
+            }
+        });
+        web.loadUrl(HOME);
+    }
+
+    private void handleMessage(String raw, JavaScriptReplyProxy reply) {
+        String id = "";
+        try {
+            JSONObject request = new JSONObject(raw);
+            id = request.getString("id");
+            if (!"export".equals(request.getString("action"))) throw new Exception("Operação não reconhecida.");
+            if (exportJson != null) throw new Exception("Já existe uma exportação aberta. Conclua ou cancele a anterior.");
+            String filename = request.getString("filename"), json = request.getString("json");
+            if (!filename.matches("vida-local-completo-[A-Za-z0-9T.\\-]+\\.json") || json.getBytes(StandardCharsets.UTF_8).length > 32 * 1024 * 1024) throw new Exception("Arquivo inválido ou maior que 32 MB.");
+            if (!"vida-local-completo".equals(new JSONObject(json).getString("format"))) throw new Exception("Formato de arquivo inválido.");
+            exportJson = json; exportId = id; exportReply = reply;
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, filename);
+            startActivityForResult(intent, EXPORT_JSON);
+        } catch (Exception error) {
+            reply(reply, id, false, error.getMessage());
+            if (id.equals(exportId)) { exportJson = null; exportId = null; exportReply = null; }
+        }
+    }
+    private static void reply(JavaScriptReplyProxy proxy, String id, boolean ok, String error) {
+        try { JSONObject response = new JSONObject(); response.put("id", id); response.put("ok", ok); if (error != null) response.put("error", error); proxy.postMessage(response.toString()); } catch (Exception ignored) { }
+    }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == PICK_FILE) {
+            if (fileCallback != null) fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            fileCallback = null;
+        }
+        if (request == EXPORT_JSON && exportJson != null) {
+            final String json = exportJson, id = exportId; final JavaScriptReplyProxy proxy = exportReply;
+            exportJson = null; exportId = null; exportReply = null;
+            if (result != RESULT_OK || data == null || data.getData() == null) { reply(proxy, id, false, "Exportação cancelada. Suas alterações continuam nesta sessão."); return; }
+            final Uri uri = data.getData();
+            io.execute(() -> {
+                String error = null;
+                try (OutputStream stream = getContentResolver().openOutputStream(uri, "wt")) {
+                    if (stream == null) throw new Exception("Não foi possível abrir o local escolhido.");
+                    stream.write(json.getBytes(StandardCharsets.UTF_8)); stream.flush();
+                } catch (Exception failure) { error = "Não foi possível salvar o JSON. Tente outro local. Suas alterações continuam nesta sessão."; }
+                final String message = error;
+                runOnUiThread(() -> reply(proxy, id, message == null, message));
+            });
+        }
+    }
+    private void openExternal(Uri uri) {
+        if (!"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme()) && !"mailto".equals(uri.getScheme())) return;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (ActivityNotFoundException ignored) { }
+    }
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("Boolean(window.vidaHasUnsaved && window.vidaHasUnsaved())", value -> {
+            if ("true".equals(value)) new AlertDialog.Builder(this).setTitle("Exportou seu JSON?")
+                .setMessage("As alterações desta sessão serão descartadas ao fechar. Exporte o arquivo para guardá-las.")
+                .setPositiveButton("Continuar no app", null).setNegativeButton("Sair sem exportar", (dialog, which) -> finish()).show();
+            else finish();
+        });
+    }
+    @Override protected void onDestroy() {
+        if (fileCallback != null) fileCallback.onReceiveValue(null);
+        if (web != null) { web.stopLoading(); web.removeAllViews(); web.destroy(); }
+        io.shutdown(); super.onDestroy();
+    }
+}

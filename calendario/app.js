@@ -1,7 +1,6 @@
 
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='jarvis.calendar.v2', LEGACY='vida-em-dia.v1', VAULT='jarvis.calendar.vault.v1';
 const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DAYS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const COLORS=['#dcd8fb','#cde9e0','#f9ddc5','#f5d4e2','#d0e5f8','#f2eabf'];
@@ -17,16 +16,23 @@ if(!d.yearNotes||typeof d.yearNotes!=='object'||Array.isArray(d.yearNotes)||Obje
 if(!Array.isArray(d.monthBands)||d.monthBands.length>5000)throw Error('Contornos inválidos.');
 const bandIds=new Set,counts={};for(const b of d.monthBands){if(!b||typeof b.id!=='string'||bandIds.has(b.id)||!validMonth(b.startMonth)||!validMonth(b.endMonth)||b.startMonth>b.endMonth||typeof b.text!=='string'||b.text.length>4000||!/^#[a-f0-9]{6}$/i.test(b.color))throw Error('Contorno inválido.');bandIds.add(b.id);for(const m of monthKeys(b.startMonth,b.endMonth)){counts[m]=(counts[m]||0)+1;if(counts[m]>3)throw Error('Um mês não pode ter mais de três contornos.')}}return d}
 let loadFailed=false;
-function loadOldData(){try{const raw=localStorage.getItem(KEY);if(raw)data=validData(JSON.parse(raw));else{const old=JSON.parse(localStorage.getItem(LEGACY)||'null');if(old&&Array.isArray(old.items)){for(const item of old.items){if(!validDate(item.start)||!validDate(item.end))continue;const text=[item.title,item.notes].filter(Boolean).join('\n');if(item.scope==='month'){const mk=item.start.slice(0,7);(data.lists[mk]??=[]).push({id:uid(),text,done:!!item.done})}else data.notes.push({id:uid(),start:item.start,end:item.end,text,color:/^#[a-f0-9]{6}$/i.test(item.color)?item.color:COLORS[0]})}validData(data);}}}catch{loadFailed=true;throw Error('Não foi possível ler os dados anteriores. Nada foi substituído.')}return data}
 function notify(text){$('#toast').textContent=text;$('#toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),3400)}
-function persist(next){if(loadFailed||!vaultKey){notify('Não foi possível salvar. Entre novamente ou exporte seus dados.');return false}try{validData(next)}catch(e){notify(e.message);return false}const feedback=next.notes!==data.notes||next.lists!==data.lists||next.yearNotes!==data.yearNotes||next.monthBands!==data.monthBands;data=next;const snapshot=structuredClone(next),keyRef=vaultKey,saltRef=vaultSalt;$('#save-status').textContent='salvando…';pendingWrites++;saveQueue=saveQueue.then(async()=>{try{const encrypted=await encryptVault(snapshot,keyRef,saltRef);localStorage.setItem(VAULT,JSON.stringify(encrypted));saveFailed=false;$('#save-status').textContent='salvo';if(feedback)sound('save')}catch{saveFailed=true;$('#save-status').textContent='falha ao salvar';notify('Falha ao salvar. Mantenha esta aba aberta e exporte um backup.')}finally{pendingWrites--}});return true}
+function persist(next){
+ if(loadFailed||!calendarActive||saveFailed){notify('O calendário precisa ser reaberto antes de continuar.');return false}
+ try{validData(next)}catch(e){notify(e.message);return false}
+ const feedback=next.notes!==data.notes||next.lists!==data.lists||next.yearNotes!==data.yearNotes||next.monthBands!==data.monthBands;
+ data=next;const revision=calendarRevision++;pendingWrites++;
+ $('#save-status').textContent='na sessão';
+ window.parent.postMessage({type:'jarvis:calendar-change',calendar:structuredClone(next),revision,generation:calendarGeneration,requestId:++calendarRequest},location.origin);
+ if(feedback)sound('save');return true
+}
 
 function at(date){return data.notes.filter(n=>n.start<=date&&n.end>=date)}
 function pretty(s,long=false){return from(s).toLocaleDateString('pt-BR',{day:'numeric',month:long?'long':'short',...(long?{year:'numeric'}:{})})}
 function dateSpan(s,e){return s===e?pretty(s,true):`${pretty(s)} — ${pretty(e,true)}`}
 function swatches(target,current,attr){$(target).innerHTML=COLORS.map((c,i)=>`<button type="button" class="swatch" style="--c:${c}" ${attr}="${c}" aria-label="${['Lilás','Verde','Pêssego','Rosa','Azul','Amarelo'][i]}" aria-pressed="${c===current}"></button>`).join('')}
 function sound(kind='select'){
-  if(!data.sound||!vaultKey)return;
+  if(!data.sound||!calendarActive)return;
   const now=performance.now();if(kind==='type'&&now-(sound.lastType||0)<85)return;if(kind==='select'&&now-lastSound<45)return;
   if(kind==='type')sound.lastType=now;if(kind==='select')lastSound=now;
   try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
@@ -51,7 +57,7 @@ else{$('#title').textContent=`${MONTHS[month]} ${year}`;$('#heading-list').inner
 $('#prev').disabled=level==='years'?firstYear<=1900:year<=1900&&(level==='months'||month===0);$('#next').disabled=level==='years'?firstYear+yearCount>2100:year>=2100&&(level==='months'||month===11);$('#earlier').disabled=firstYear<=1900;$('#later').disabled=firstYear+yearCount>2100;scheduleOutlines();}
 function navigate(next,y=year,m=month,source){if(next==='weeks')monthMode=false;const token=++transition,old=level;year=y;month=m;level=next;const c=$('#calendar');if(source){const r=source.getBoundingClientRect(),cr=c.getBoundingClientRect();c.style.setProperty('--origin',`${r.x+r.width/2-cr.x}px ${r.y+r.height/2-cr.y}px`)}const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced||!c.animate){render();return}const depth={years:0,months:1,weeks:2},closer=depth[next]>=depth[old];c.getAnimations().forEach(a=>a.cancel());const a=c.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:`scale(${closer?1.035:.965})`}],{duration:135,easing:'ease-in',fill:'forwards'});a.finished.then(()=>{if(token!==transition)return;a.cancel();render();window.scrollTo({top:0,behavior:'instant'});c.animate([{opacity:0,transform:`scale(${closer?.965:1.035})`},{opacity:1,transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.7,.2,1)'})}).catch(()=>{})}
 function hideTip(){$('#tooltip').hidden=true;$$('[aria-describedby="tooltip"]').forEach(e=>e.removeAttribute('aria-describedby'))}
-function showTip(el,x,y){if(drag||$('dialog[open]')||!vaultKey)return;let title='',texts=[];if(el.dataset.bandId){const band=data.monthBands.find(b=>b.id===el.dataset.bandId);if(!band){hideTip();return}title=monthName(band.startMonth)+' — '+monthName(band.endMonth);texts=[band.text||'Período contornado']}else if(el.dataset.date){title=pretty(el.dataset.date,true);texts=at(el.dataset.date).map(n=>n.text).filter(Boolean)}else if(el.dataset.yearTip||el.dataset.yearNote){const y=el.dataset.yearTip||el.dataset.yearNote;title=y;texts=[data.yearNotes[y]].filter(Boolean)}else if(el.dataset.monthKey){title=monthName(el.dataset.monthKey);texts=bandsAt(el.dataset.monthKey).map(b=>b.text||'Período contornado')}if(!texts.length){hideTip();return}const tip=$('#tooltip');tip.innerHTML=`<small>${esc(title)}</small>${texts.map(t=>`<div class="tip-item">${esc(t)}</div>`).join('')}`;tip.hidden=false;el.setAttribute('aria-describedby','tooltip');const r=tip.getBoundingClientRect();tip.style.left=`${Math.max(10,Math.min(x+14,innerWidth-r.width-10))}px`;tip.style.top=`${Math.max(10,Math.min(y+18,innerHeight-r.height-10))}px`}
+function showTip(el,x,y){if(drag||$('dialog[open]')||!calendarActive)return;let title='',texts=[];if(el.dataset.bandId){const band=data.monthBands.find(b=>b.id===el.dataset.bandId);if(!band){hideTip();return}title=monthName(band.startMonth)+' — '+monthName(band.endMonth);texts=[band.text||'Período contornado']}else if(el.dataset.date){title=pretty(el.dataset.date,true);texts=at(el.dataset.date).map(n=>n.text).filter(Boolean)}else if(el.dataset.yearTip||el.dataset.yearNote){const y=el.dataset.yearTip||el.dataset.yearNote;title=y;texts=[data.yearNotes[y]].filter(Boolean)}else if(el.dataset.monthKey){title=monthName(el.dataset.monthKey);texts=bandsAt(el.dataset.monthKey).map(b=>b.text||'Período contornado')}if(!texts.length){hideTip();return}const tip=$('#tooltip');tip.innerHTML=`<small>${esc(title)}</small>${texts.map(t=>`<div class="tip-item">${esc(t)}</div>`).join('')}`;tip.hidden=false;el.setAttribute('aria-describedby','tooltip');const r=tip.getBoundingClientRect();tip.style.left=`${Math.max(10,Math.min(x+14,innerWidth-r.width-10))}px`;tip.style.top=`${Math.max(10,Math.min(y+18,innerHeight-r.height-10))}px`}
 
 function updateSelection(){if(!drag)return;if(drag.kind==='month'){const[s,e]=[drag.start,drag.end].sort();$$('[data-month-key]').forEach(el=>{const active=el.dataset.monthKey>=s&&el.dataset.monthKey<=e;if(active&&!el.classList.contains('pending-month')){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}el.classList.toggle('pending-month',active)});scheduleOutlines();return;}const [s,e]=[drag.start,drag.end].sort();$$('.day').forEach(el=>{const active=el.dataset.date>=s&&el.dataset.date<=e;if(active&&!el.classList.contains('pending')){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}el.classList.toggle('pending',active)})}
 function clearSelection(){$$('.pending,.pending-month,.pop').forEach(el=>el.classList.remove('pending','pop'));document.body.classList.remove('painting');drag=null;scheduleOutlines()}
@@ -83,9 +89,8 @@ $('#delete').onclick=()=>{if(editorStale){notify('Reabra a anotação antes de e
 $('#add-item').onsubmit=e=>{e.preventDefault();const text=$('#list-input').value.trim();if(!text)return;updateList([...(data.lists[listKey]||[]),{id:uid(),text,done:false}]);if($('#month-status').textContent==='Salvo automaticamente'){$('#list-input').value='';$('#list-input').focus()}};
 $('#list-entries').onchange=e=>{if(e.target.dataset.check)updateList((data.lists[listKey]||[]).map(i=>i.id===e.target.dataset.check?{...i,done:e.target.checked}:i))};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
-$('#export').onclick=async()=>{try{const output=await encryptVault(data,vaultKey,vaultSalt),url=URL.createObjectURL(new Blob([JSON.stringify(output)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`jarvis-backup-${today}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);$('#settings').hidden=true;notify('Backup criptografado exportado. Use sua senha para restaurá-lo.')}catch{notify('Não foi possível exportar o backup.')}};
-$('#import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>10000000)throw Error('Arquivo muito grande.');let payload=JSON.parse(await file.text());if(payload.format==='jarvis-encrypted-v1'){const backupKey=await deriveVault(loginSecret,unbase64(payload.salt));payload=await decryptVault(payload,backupKey)}const imported=validData(payload);const notes=[...data.notes],ids=new Set(notes.map(n=>n.id));for(const n of imported.notes){if(!ids.has(n.id)){notes.push(n);ids.add(n.id)}}const lists=structuredClone(data.lists);for(const[k,items]of Object.entries(imported.lists)){const existing=lists[k]??=[],known=new Set(existing.map(i=>i.id));for(const item of items)if(!known.has(item.id)){existing.push(item);known.add(item.id)}lists[k]=existing}const yearNotes={...imported.yearNotes,...data.yearNotes},monthBands=[...data.monthBands],bandIds=new Set(monthBands.map(b=>b.id));for(const b of imported.monthBands)if(!bandIds.has(b.id)){monthBands.push(b);bandIds.add(b.id)}const merged=validData({...data,notes,lists,yearNotes,monthBands});if(persist(merged)){render();notify('Anotações importadas e combinadas com as atuais.')}}catch(err){notify(err.message||'Não foi possível importar o arquivo.')}e.target.value=''};
-window.addEventListener('storage',async e=>{if(e.key===VAULT&&e.newValue&&vaultKey){try{const next=validData(await decryptVault(JSON.parse(e.newValue),vaultKey));data=next;if($('dialog[open]')){editorStale=true;notify('Dados alterados em outra aba. Reabra a anotação antes de editar.')}render();soundButton()}catch{notify('Não foi possível ler a atualização de outra aba.')}}});
+$('#export').onclick=()=>{window.parent.postMessage({type:'jarvis:export-all'},location.origin);$('#settings').hidden=true};
+$('#import').onclick=()=>{window.parent.postMessage({type:'jarvis:import-all'},location.origin);$('#settings').hidden=true};
 
 swatches('#palette',color,'data-color');soundButton();
 
@@ -105,18 +110,14 @@ $('#band-delete').onclick=()=>{if(editorStale){notify('Reabra o contorno antes d
 $('#hide-days').onclick=()=>{if(persist({...data,hideDays:!data.hideDays}))render()};
 $('#month-mode').onclick=()=>{monthMode=!monthMode;clearSelection();render()};
 
-// Private browser vault. The password and derived key are held only in memory.
-const INITIAL_VERIFIER='51a5361346acbd035377432a359bfc946038949d729685a09b06908252cf195b';
-const enc=new TextEncoder(),dec=new TextDecoder(),VAULT_AAD=enc.encode('Jarvis private calendar v1');
-let vaultKey=null,vaultSalt=null,loginSecret='',saveQueue=Promise.resolve(),saveFailed=false,pendingWrites=0;
-window.addEventListener('beforeunload',e=>{if(pendingWrites||saveFailed){e.preventDefault();e.returnValue=''}});
-function base64(bytes){let text='';for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(text)}
-function unbase64(text){if(typeof text!=='string'||text.length>20000000)throw Error('Backup inválido.');return Uint8Array.from(atob(text),c=>c.charCodeAt(0))}
-async function deriveVault(secret,salt){if(salt.length!==16)throw Error('Formato de cofre inválido.');const material=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function encryptVault(value,keyRef,salt){if(!keyRef||!salt)throw Error('Cofre bloqueado.');const iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:VAULT_AAD},keyRef,enc.encode(JSON.stringify(value)));return{format:'jarvis-encrypted-v1',username:'matheus',salt:base64(salt),iv:base64(iv),ciphertext:base64(new Uint8Array(cipher))}}
-async function decryptVault(envelope,keyRef){if(envelope?.format!=='jarvis-encrypted-v1'||envelope.username!=='matheus')throw Error('Cofre inválido.');const iv=unbase64(envelope.iv);if(iv.length!==12)throw Error('Cofre inválido.');const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:VAULT_AAD},keyRef,unbase64(envelope.ciphertext));return JSON.parse(dec.decode(clear))}
-$('#login-form').onsubmit=async e=>{e.preventDefault();const button=$('#login-submit'),user=$('#login-user').value.trim().toLowerCase(),secret=$('#login-password').value;$('#login-error').textContent='';button.disabled=true;button.textContent='Abrindo…';let unlockedKey=null;try{if(!crypto.subtle)throw Error('Abra o Jarvis pelo endereço HTTPS para entrar.');if(user!=='matheus')throw Error('Usuário ou senha incorretos.');const raw=localStorage.getItem(VAULT);let envelope=raw?JSON.parse(raw):null;if(envelope){const salt=unbase64(envelope.salt);unlockedKey=await deriveVault(secret,salt);let restored;try{restored=await decryptVault(envelope,unlockedKey)}catch{throw Error('Usuário ou senha incorretos, ou arquivo local danificado.')}data=validData(restored);vaultSalt=salt}else{const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(secret)))).map(v=>v.toString(16).padStart(2,'0')).join('');if(digest!==INITIAL_VERIFIER)throw Error('Usuário ou senha incorretos.');data=validData(loadOldData());const salt=crypto.getRandomValues(new Uint8Array(16));unlockedKey=await deriveVault(secret,salt);envelope=await encryptVault(data,unlockedKey,salt);localStorage.setItem(VAULT,JSON.stringify(envelope));vaultSalt=salt}vaultKey=unlockedKey;loginSecret=secret;loadFailed=false;try{localStorage.removeItem(KEY);localStorage.removeItem(LEGACY)}catch{}$('#login-password').value='';$('#login-screen').hidden=true;$('#app-shell').hidden=false;$('#app-shell').inert=false;document.body.classList.remove('locked');render();soundButton();$('#home').focus({preventScroll:true})}catch(error){vaultKey=null;vaultSalt=null;loginSecret='';$('#app-shell').hidden=true;$('#app-shell').inert=true;$('#login-screen').hidden=false;$('#login-error').textContent=error.message||'Não foi possível abrir os dados. Nada foi alterado.'}finally{button.disabled=false;button.textContent='Entrar'}};
-async function lockApp(){await saveQueue;if(saveFailed){notify('Exporte um backup antes de bloquear: há alterações que não foram salvas.');return}clearSelection();hideTip();$$('dialog[open]').forEach(d=>d.close());$('#settings').hidden=true;vaultKey=null;vaultSalt=null;loginSecret='';data={version:2,notes:[],lists:{},yearNotes:{},monthBands:[],hideDays:false,sound:true};$('#calendar').replaceChildren();$('#tooltip').replaceChildren();$$('#app-shell input,#app-shell textarea').forEach(el=>el.value='');$('#year-note').value='';$('#note').value='';$('#band-note').value='';$('#list-entries').replaceChildren();$('#related').replaceChildren();$('#month-related').replaceChildren();$('#band-related').replaceChildren();$('#title').textContent='';$('#app-shell').hidden=true;$('#app-shell').inert=true;$('#login-screen').hidden=false;document.body.classList.add('locked');$('#login-password').value='';$('#login-password').focus()}
+// Record state lives only in this open page and its parent session.
+let calendarActive=false,calendarRevision=0,calendarGeneration=0,calendarRequest=0,saveFailed=false,pendingWrites=0;
+function hasCalendarDrafts(){return !!($('dialog[open] [data-manual-dirty]')||($('#month-editor').open&&$('#list-input').value.trim())||drag||saveFailed)}
+function reportDraft(){if(window.parent&&window.parent!==window)window.parent.postMessage({type:'jarvis:calendar-draft',dirty:hasCalendarDrafts()},location.origin)}
+document.addEventListener('input',event=>{if(event.target.closest('dialog')){if(!event.target.closest('#add-item'))event.target.dataset.manualDirty='true';reportDraft()}});
+document.addEventListener('close',reportDraft,true);
+$('#login-form').onsubmit=event=>{event.preventDefault();$('#login-error').textContent='Abra o calendário pela página inicial do Vida Local.'};
+function lockApp(){window.parent.postMessage({type:'jarvis:lock'},location.origin)}
 $('#lock-app').onclick=lockApp;
 
 // The perimeter is the outside edge of a union, never a border on each month.
@@ -179,7 +180,7 @@ function rectUnionPath(rectangles){
 let outlineFrame=0;
 function scheduleOutlines(){if(outlineFrame)return;outlineFrame=requestAnimationFrame(()=>{outlineFrame=0;drawOutlines()})}
 function drawOutlines(){
-  const calendar=$('#calendar');calendar.querySelector('.month-outline')?.remove();if(!vaultKey||level==='weeks')return;
+  const calendar=$('#calendar');calendar.querySelector('.month-outline')?.remove();if(!calendarActive||level==='weeks')return;
   const elements=$$('[data-month-key]');if(!elements.length||!calendar.offsetWidth)return;
   const bounds=calendar.getBoundingClientRect(),sx=bounds.width/calendar.offsetWidth||1,sy=bounds.height/calendar.offsetHeight||1;
   const box=el=>{const r=el.getBoundingClientRect();return{x:(r.left-bounds.left)/sx,y:(r.top-bounds.top)/sy,w:r.width/sx,h:r.height/sy}};
@@ -202,4 +203,20 @@ document.addEventListener('input',e=>{if(e.target.matches('#note,#year-note,#ban
 document.addEventListener('click',e=>{const button=e.target.closest('button');if(button&&button.id!=='sound-button'&&!button.matches('[data-date],.primary,[data-band-month],[data-year-note],[data-list]'))sound('tap')},{capture:true});
 document.addEventListener('change',e=>{if(e.target.matches('#view,input[type="date"],input[type="month"]'))sound('tap')});
 
-if(window.parent&&window.parent!==window){document.documentElement.classList.add('embedded-calendar');window.addEventListener('message',event=>{if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='vida:calendar-auth'||typeof event.data.secret!=='string'||!$('#app-shell').hidden)return;$('#login-user').value='matheus';$('#login-password').value=event.data.secret;$('#login-form').requestSubmit()});window.parent.postMessage({type:'jarvis:ready'},location.origin)}
+if(window.parent&&window.parent!==window){
+ document.documentElement.classList.add('embedded-calendar');
+ window.addEventListener('message',event=>{
+  if(event.source!==window.parent||event.origin!==location.origin)return;
+  const message=event.data;
+  if(message?.type==='vida:calendar-session'){
+   if(calendarActive)return;
+   try{data=validData(structuredClone(message.calendar));calendarRevision=message.revision;calendarGeneration=message.generation;calendarActive=true;loadFailed=false;
+    $('#login-screen').hidden=true;$('#app-shell').hidden=false;$('#app-shell').inert=false;document.body.classList.remove('locked');render();soundButton();$('#home').focus({preventScroll:true});
+   }catch{notify('Não foi possível abrir o calendário desta sessão.')}
+  }
+  if(message?.type==='vida:calendar-accepted'){pendingWrites=Math.max(0,pendingWrites-1);$('#save-status').textContent='na sessão'}
+  if(message?.type==='vida:calendar-error'){saveFailed=true;$('#save-status').textContent='revisar';notify(message.error);reportDraft()}
+  if(message?.type==='vida:calendar-flush')window.parent.postMessage({type:'jarvis:calendar-flushed',requestId:message.requestId,dirty:hasCalendarDrafts()||!calendarActive},location.origin);
+ });
+ window.parent.postMessage({type:'jarvis:ready'},location.origin);
+}else if(window.parent===window){location.replace('../#calendar/Calend%C3%A1rio%20visual')}
