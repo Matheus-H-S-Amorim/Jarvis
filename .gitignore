@@ -1,2 +1,10 @@
 .openai/
 dist/
+_site/
+data/
+**/data/
+node_modules/
+*.log
+.env
+.env.*
+test-results/

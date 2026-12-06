@@ -1,31 +1,43 @@
-# Jarvis
+# Vida Local + calendário Jarvis
 
-Um calendário de uma única página, com zoom entre anos, meses e semanas. Sem dependências, compilação ou serviços pagos.
+O Vida Local é a página inicial do projeto. O calendário visual desenvolvido no Jarvis agora faz parte dele: use **Abrir calendário** na tela inicial ou **Calendário** na navegação. O mesmo repositório guarda os dois projetos integrados.
 
-## Uso
+## No site
 
-- A visualização inicial começa no **ano atual**. Os controles para voltar e **Mostrar anos anteriores** dão acesso ao passado. **Hoje** volta ao ano atual.
-- Clique no ano para aproximar e no mês para ver suas semanas. O seletor também muda o nível, com transições animadas.
-- **Observação do ano:** use o ícone de anotação ao lado do ano. O texto fica oculto e aparece ao passar o mouse ou focar o ano/ícone.
-- **Ocultar dias:** na visão **Anos**, mostra apenas anos, meses e pequenas referências às semanas. **Mostrar dias** restaura o calendário completo. A preferência é salva.
-- **Dias:** pressione e arraste pelos dias para colorir e anotar o intervalo. As notas aparecem ao passar o mouse ou focar os dias.
-- **Meses:** ative **Selecionar meses** e arraste de um mês a outro. Ao soltar, escolha uma cor e um rótulo para o contorno. Intervalos podem atravessar anos. O pequeno quadrado ao lado de cada mês também abre o editor, com campos de início e fim acessíveis pelo teclado.
-- **Até três contornos por mês**, independentes das cores dos dias. Cada seleção tem uma única borda externa contínua de 4,5 px ao redor de todos os seus meses, sem divisões internas. Ao mudar de linha ou ano, passagens pelos espaços do calendário mantêm a área conectada. O traçado se adapta ao tamanho da tela e ao modo de ocultar dias. A mesma seleção pode abranger vários meses. Clique no quadrado do mês para encontrar, editar ou remover um contorno existente; clicar ou pressionar Enter na linha também abre a edição. Seus rótulos aparecem ao passar o mouse pela área do mês.
-- **Lista do mês:** o ícone de lista continua disponível para planos com caixas de conclusão.
-- Há sons discretos de seleção, abertura, digitação, cliques e confirmação de salvamento. A digitação tem um limite de frequência para não produzir sons em excesso. Todos os efeitos respeitam o botão de som e podem ser desativados. A preferência de reduzir movimentos é respeitada.
+A página inicial do GitHub Pages abre o Vida Local com os módulos de visão geral, finanças, rotina, casa, leitura, alimentação, treino, inglês, saúde e assistente pessoal local. O usuário continua sendo `matheus`, com a senha definida pelo proprietário.
 
-## Entrada e dados locais
+O calendário preserva as visões de anos, meses e semanas, observações nos anos, pintura dos dias, contornos contínuos de meses, sons e backups. Continua disponível em `calendario/` para usar em página inteira. Suas chaves de armazenamento anteriores foram mantidas: mudar a página inicial não apaga as anotações existentes no mesmo navegador e endereço.
 
-O usuário configurado é `matheus`; a senha é a escolhida pelo proprietário. A senha em texto não está no repositório. Ao abrir ou recarregar o site, a tela de entrada bloqueia a interface. **Opções > Bloquear** encerra a sessão e remove as anotações da interface.
+Os registros do Vida Local ficam em um cofre separado, criptografado no IndexedDB do navegador. O calendário mantém seu cofre criptografado no localStorage. A integração usa apenas a sessão em memória para abrir o calendário dentro do Vida Local, sem gravar a senha. Não há conta em servidor, sincronização entre aparelhos ou transmissão automática dos registros.
 
-Os dados são criptografados localmente com AES-256-GCM; a chave deriva da senha com PBKDF2-SHA-256, 600.000 iterações e sal aleatório por navegador. Cada gravação usa um IV aleatório novo de 12 bytes. A senha e a chave derivada permanecem somente na memória da sessão. Dados antigos de `jarvis.calendar.v2` ou `vida-em-dia.v1` são lidos após a entrada, preservados na migração e removidos do armazenamento em texto apenas após gravar o cofre criptografado com sucesso.
+Como em qualquer aplicação estática, o código e a interface são públicos. A proteção dos registros armazenados depende da senha: senhas curtas podem ser adivinhadas. Uma sessão aberta ou um dispositivo comprometido pode expor os registros. Exporte backups e guarde a senha; não há recuperação de senha por servidor.
 
-**Limites:** isto é um cofre local com tela de entrada, não autenticação de servidor. O site e seu código continuam públicos no GitHub Pages. A verificação inicial da senha é feita no cliente e pode ser inspecionada ou contornada; isso não decifra um cofre existente sem a senha. Senhas curtas podem ser adivinhadas por força bruta. Quem tiver a senha e o arquivo de dados poderá abri-los. Extensões maliciosas ou um dispositivo comprometido podem acessar informações durante a sessão aberta. O link não contém nem transfere as anotações.
+### Trazer os dados do programa local
 
-Não há sincronização entre aparelhos. **Exportar backup criptografado** guarda notas, listas, observações anuais e contornos em JSON cifrado. A importação aceita esse backup com a mesma senha e os antigos JSONs sem criptografia; combina registros por ID, preserva observações anuais atuais em conflitos e rejeita uma combinação que exceda três contornos no mesmo mês. Guarde a senha e os backups: não existe recuperação de senha pelo servidor. Limpar os dados do navegador sem backup perde o cofre.
+Os bancos, fotos de teste, arquivos de execução e backups contidos no ZIP original **não são publicados**. O site começa com os registros do Vida Local vazios, mantendo os dados já existentes do calendário naquele navegador.
 
-## Desenvolvimento e publicação
+Para levar seu histórico para o site, abra **Perfil e ajustes**, escolha **Importar dados do Vida Local** e selecione `data/vida.json` da sua pasta original. O arquivo é lido e criptografado neste navegador, sem ser enviado ao GitHub. A importação substitui os registros do Vida Local e pede confirmação. O calendário possui seu próprio menu de backup e importação.
 
-Os arquivos `index.html`, `style.css` e `app.js` formam o site e devem ficar juntos na raiz. `.nojekyll` evita o processamento por Jekyll. O GitHub Pages publica a raiz de `main`. Não publique backups pessoais no repositório.
+As cópias do Vida Local exportadas pela interface contêm seus registros em texto legível: guarde-as em local privado. Nunca envie backups ao repositório público. Os backups do calendário continuam cifrados.
 
-Verificações: `node --check app.js` e `node tests.mjs`. Os testes cobrem datas, migração, limite de contornos, validação de backups e o ciclo criptográfico. Anos suportados: 1900 a 2100; semanas começam na segunda-feira.
+## No computador
+
+O programa original com Node e SQLite foi preservado. Use Node.js 24 e execute **INICIAR.cmd** no Windows, ou `npm start` e abra `http://127.0.0.1:3210`.
+
+Os dados continuam na pasta ignorada `data/`; copiar sua pasta `data/` original para esta versão preserva o banco local. Nunca substitua uma pasta de dados em uso sem antes fazer um backup. O calendário também está disponível no programa local e, nesse caso, pede sua própria entrada.
+
+As conexões externas com Gemini continuam restritas ao aplicativo local com servidor. No site, as consultas pessoais por regras e os recursos locais de voz compatíveis permanecem disponíveis; as telas indicam quando uma função depende do programa local. Nenhuma chamada externa é feita automaticamente.
+
+O manual original está em [docs/manual-local.md](docs/manual-local.md). Recursos compatíveis com voz e microfone dependem do navegador e do sistema.
+
+## Estrutura
+
+- `index.html`: entrada para a versão de navegador do Vida Local.
+- `public/`: módulos e interface do Vida Local, com a adaptação de armazenamento no navegador.
+- `calendario/`: calendário completo, seus testes e manual.
+- `server.mjs`, `lib/`, iniciadores: aplicativo local com SQLite e integração Gemini.
+- `tests/`: testes do Vida Local e da persistência cifrada no navegador.
+- `scripts/build-pages.mjs`: prepara somente os arquivos públicos em `dist/`.
+- `.github/workflows/pages.yml`: valida e publica o site pelo GitHub Actions.
+
+Não há dependências npm a instalar nem assinatura adicionada. Execute `npm run check`, `npm run test:all` e `npm run build:pages`. A publicação usa apenas `dist/`: bancos, backups, Git, registros de execução e chaves não entram no site.
