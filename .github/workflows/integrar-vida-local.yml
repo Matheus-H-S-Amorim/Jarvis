@@ -1,0 +1,43 @@
+name: Integrar Vida Local
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  importar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Conferir e importar os fontes
+        run: |
+          echo '83552f2415a23fd2aadba721bcbbc6cf2f80911d9f3463f32813ac6537a62e8c  vida-local-integration.zip' | sha256sum --check
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import PurePosixPath
+          roots = {'public', 'lib', 'tests', 'scripts', 'calendario', 'docs'}
+          files = {'index.html', 'README.md', 'package.json', 'server.mjs', 'iniciar.mjs', 'parar.mjs', 'INICIAR.cmd', 'ENCERRAR.cmd', '.gitignore', '.nojekyll'}
+          with ZipFile('vida-local-integration.zip') as archive:
+              assert archive.testzip() is None
+              for entry in archive.infolist():
+                  path = PurePosixPath(entry.filename)
+                  assert not path.is_absolute() and '..' not in path.parts
+                  assert not set(path.parts) & {'.git', '.github', 'data', '.env', 'node_modules', '.openai', 'dist'}
+                  assert path.parts[0] in roots or path.as_posix() in files
+              archive.extractall('.')
+          PY
+          git rm --ignore-unmatch app.js style.css tests.mjs
+          git rm vida-local-integration.zip
+      - run: npm run check
+      - run: npm run test:all
+      - run: npm run build:pages
+      - name: Salvar projeto integrado no repositorio
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git commit -m 'Integrate Vida Local home and visual calendar'
+          git push origin HEAD:main
