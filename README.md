@@ -1,21 +1,31 @@
 # Jarvis
 
-Um calendário de uma única página, em português. Sem instalação ou dependências.
+Um calendário de uma única página, com zoom entre anos, meses e semanas. Sem dependências, compilação ou serviços pagos.
 
-- **Anos:** vários anos completos, com todos os dias. Clique no título de um ano para aproximar.
-- **Meses:** os doze meses do ano escolhido. Clique no nome de um mês para ver suas semanas.
-- **Semanas:** todas as semanas do mês, com dias maiores. O seletor no canto também alterna os níveis.
-- **Marcar períodos:** pressione e arraste sobre os dias em qualquer nível. Ao soltar, escolha uma cor e escreva uma observação. A seleção inclui todos os dias entre o início e o fim, mesmo entre meses e anos. Arrastar perto da borda superior ou inferior rola a tela.
-- **Ver observações:** passe o mouse ou o foco do teclado sobre o dia colorido. Clique para anotar no dia; as marcações de períodos que o abrangem também aparecem no editor e podem ser editadas.
-- **Lista do mês:** clique no pequeno ícone de lista ao lado do mês. Adicione planos e marque os concluídos. A lista permanece escondida ao fechar.
-- **Animação e som:** as mudanças de nível aproximam o calendário; a seleção anima os dias e reproduz um som discreto, sintetizado no navegador. O botão de som o desativa. A preferência de reduzir movimentos do dispositivo é respeitada.
-- **Teclado:** Tab navega entre os controles; Enter ou espaço abre um dia. Setas mudam o dia em foco. Shift + setas seleciona um período e Enter abre a anotação. Escape cancela a seleção ou fecha o editor.
-- **Backup:** o menu de três pontos exporta e importa JSON. A importação combina os registros, sem apagar as anotações atuais.
+## Uso
 
-## Dados
+- A visualização inicial começa no **ano atual**. Os controles para voltar e **Mostrar anos anteriores** dão acesso ao passado. **Hoje** volta ao ano atual.
+- Clique no ano para aproximar e no mês para ver suas semanas. O seletor também muda o nível, com transições animadas.
+- **Observação do ano:** use o ícone de anotação ao lado do ano. O texto fica oculto e aparece ao passar o mouse ou focar o ano/ícone.
+- **Ocultar dias:** na visão **Anos**, mostra apenas anos, meses e pequenas referências às semanas. **Mostrar dias** restaura o calendário completo. A preferência é salva.
+- **Dias:** pressione e arraste pelos dias para colorir e anotar o intervalo. As notas aparecem ao passar o mouse ou focar os dias.
+- **Meses:** ative **Selecionar meses** e arraste de um mês a outro. Ao soltar, escolha uma cor e um rótulo para o contorno. Intervalos podem atravessar anos. O pequeno quadrado ao lado de cada mês também abre o editor, com campos de início e fim acessíveis pelo teclado.
+- **Até três contornos por mês**, independentes das cores dos dias. A mesma seleção pode abranger vários meses. Clique no quadrado do mês para encontrar, editar ou remover um contorno existente. Seus rótulos aparecem ao passar o mouse pela área do mês.
+- **Lista do mês:** o ícone de lista continua disponível para planos com caixas de conclusão.
+- O som discreto pode ser desativado. A preferência de reduzir movimentos é respeitada.
 
-As anotações são salvas no navegador e não são enviadas ao GitHub. Não há sincronização entre aparelhos. Exporte cópias para evitar perda ao limpar os dados do navegador. Dados da versão anterior (`vida-em-dia.v1`) são preservados e migrados na primeira abertura: planos mensais viram itens nas listas dos meses, e os outros planos viram anotações nos dias e períodos correspondentes.
+## Entrada e dados locais
 
-## Publicação
+O usuário configurado é `matheus`; a senha é a escolhida pelo proprietário. A senha em texto não está no repositório. Ao abrir ou recarregar o site, a tela de entrada bloqueia a interface. **Opções > Bloquear** encerra a sessão e remove as anotações da interface.
 
-`index.html` na raiz é o site completo, publicado no GitHub Pages a partir de `main`. O arquivo `.nojekyll` evita processamento por Jekyll. Não há compilação, assinaturas ou serviços pagos. Os anos suportados vão de 1900 a 2100; semanas começam na segunda-feira.
+Os dados são criptografados localmente com AES-256-GCM; a chave deriva da senha com PBKDF2-SHA-256, 600.000 iterações e sal aleatório por navegador. Cada gravação usa um IV aleatório novo de 12 bytes. A senha e a chave derivada permanecem somente na memória da sessão. Dados antigos de `jarvis.calendar.v2` ou `vida-em-dia.v1` são lidos após a entrada, preservados na migração e removidos do armazenamento em texto apenas após gravar o cofre criptografado com sucesso.
+
+**Limites:** isto é um cofre local com tela de entrada, não autenticação de servidor. O site e seu código continuam públicos no GitHub Pages. A verificação inicial da senha é feita no cliente e pode ser inspecionada ou contornada; isso não decifra um cofre existente sem a senha. Senhas curtas podem ser adivinhadas por força bruta. Quem tiver a senha e o arquivo de dados poderá abri-los. Extensões maliciosas ou um dispositivo comprometido podem acessar informações durante a sessão aberta. O link não contém nem transfere as anotações.
+
+Não há sincronização entre aparelhos. **Exportar backup criptografado** guarda notas, listas, observações anuais e contornos em JSON cifrado. A importação aceita esse backup com a mesma senha e os antigos JSONs sem criptografia; combina registros por ID, preserva observações anuais atuais em conflitos e rejeita uma combinação que exceda três contornos no mesmo mês. Guarde a senha e os backups: não existe recuperação de senha pelo servidor. Limpar os dados do navegador sem backup perde o cofre.
+
+## Desenvolvimento e publicação
+
+Os arquivos `index.html`, `style.css` e `app.js` formam o site e devem ficar juntos na raiz. `.nojekyll` evita o processamento por Jekyll. O GitHub Pages publica a raiz de `main`. Não publique backups pessoais no repositório.
+
+Verificações: `node --check app.js` e `node tests.mjs`. Os testes cobrem datas, migração, limite de contornos, validação de backups e o ciclo criptográfico. Anos suportados: 1900 a 2100; semanas começam na segunda-feira.
