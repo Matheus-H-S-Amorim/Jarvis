@@ -38,6 +38,7 @@ O manual original está em [docs/manual-local.md](docs/manual-local.md). Recurso
 - `server.mjs`, `lib/`, iniciadores: aplicativo local com SQLite e integração Gemini.
 - `tests/`: testes do Vida Local e da persistência cifrada no navegador.
 - `scripts/build-pages.mjs`: prepara somente os arquivos públicos em `dist/`.
-- `.github/workflows/pages.yml`: valida e publica o site pelo GitHub Actions.
+- `.github/workflows/pages.yml`: executa a validação automática do projeto pelo GitHub Actions.
 
-Não há dependências npm a instalar nem assinatura adicionada. Execute `npm run check`, `npm run test:all` e `npm run build:pages`. A publicação usa apenas `dist/`: bancos, backups, Git, registros de execução e chaves não entram no site.
+Não há dependências npm a instalar nem assinatura adicionada. Execute `npm run check`, `npm run test:all` e `npm run build:pages`. O GitHub Pages publica a raiz de `main` com `.nojekyll` (Settings > Pages > Deploy from a branch > main > / root). Os testes automáticos rodam em paralelo à publicação nativa do Pages. Bancos, backups pessoais, registros de execução e chaves foram excluídos do repositório. O comando de build também permite gerar uma distribuição mínima em `dist/`.
+
