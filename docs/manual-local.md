@@ -1,3 +1,5 @@
+> Manual histórico das versões 2.0–2.3 do programa local. Para a versão atual do site e do APK, siga o [README](../README.md): os dados agora ficam na sessão e são guardados por exportação manual de um único JSON. As descrições antigas de SQLite e salvamento no navegador abaixo não representam o fluxo atual.
+
 # Vida Local · versão 2
 
 ## Novidades da versão 2.2
