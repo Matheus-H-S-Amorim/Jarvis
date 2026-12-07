@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="br.com.matheus.vidalocal.TabletFlowTest" tests="1" failures="1" errors="0" skipped="0" time="29.558" timestamp="2026-12-07T00:17:04" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 15" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="offlineCalendarSurvivesRotationAndCancelledFilePickers" classname="br.com.matheus.vidalocal.TabletFlowTest" time="26.474">
+    <failure>java.lang.AssertionError: Condição não satisfeita: document.querySelector('[data-action=export]')
+at org.junit.Assert.fail(Assert.java:89)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+</failure>
+  </testcase>
+</testsuite>

@@ -1,0 +1,82 @@
+# proto-message: google.testing.platform.proto.api.core.TestSuiteResult
+# 2026-12-07T00:17:04.120264934Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 1
+  device {
+    id: "emulator-5554"
+    friendly_name: "primary"
+  }
+}
+test_status: FAILED
+test_result {
+  test_case {
+    test_class: "TabletFlowTest"
+    test_package: "br.com.matheus.vidalocal"
+    test_method: "offlineCalendarSurvivesRotationAndCancelledFilePickers"
+    start_time {
+      seconds: 1796602594
+      nanos: 410000000
+    }
+    end_time {
+      seconds: 1796602621
+      nanos: 12000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.AssertionError: Condi\303\247\303\243o n\303\243o satisfeita: document.querySelector(\'[data-action=export]\')\nat org.junit.Assert.fail(Assert.java:89)\nat br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)\n"
+    error_type: "java.lang.AssertionError"
+    stack_trace: "java.lang.AssertionError: Condi\303\247\303\243o n\303\243o satisfeita: document.querySelector(\'[data-action=export]\')\nat org.junit.Assert.fail(Assert.java:89)\nat br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/logcat-br.com.matheus.vidalocal.TabletFlowTest-offlineCalendarSurvivesRotationAndCancelledFilePickers.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}

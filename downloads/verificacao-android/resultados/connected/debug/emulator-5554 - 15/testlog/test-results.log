@@ -1,0 +1,42 @@
+INSTRUMENTATION_STATUS: class=br.com.matheus.vidalocal.TabletFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+br.com.matheus.vidalocal.TabletFlowTest:
+INSTRUMENTATION_STATUS: test=offlineCalendarSurvivesRotationAndCancelledFilePickers
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=br.com.matheus.vidalocal.TabletFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Condição não satisfeita: document.querySelector('[data-action=export]')
+at org.junit.Assert.fail(Assert.java:89)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+
+INSTRUMENTATION_STATUS: stream=
+Error in offlineCalendarSurvivesRotationAndCancelledFilePickers(br.com.matheus.vidalocal.TabletFlowTest):
+java.lang.AssertionError: Condição não satisfeita: document.querySelector('[data-action=export]')
+at org.junit.Assert.fail(Assert.java:89)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+
+INSTRUMENTATION_STATUS: test=offlineCalendarSurvivesRotationAndCancelledFilePickers
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 26.632
+There was 1 failure:
+1) offlineCalendarSurvivesRotationAndCancelledFilePickers(br.com.matheus.vidalocal.TabletFlowTest)
+java.lang.AssertionError: Condição não satisfeita: document.querySelector('[data-action=export]')
+at org.junit.Assert.fail(Assert.java:89)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+
