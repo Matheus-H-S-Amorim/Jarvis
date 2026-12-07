@@ -38,6 +38,7 @@ public class TabletFlowTest {
         File dir = InstrumentationRegistry.getInstrumentation().getTargetContext().getExternalFilesDir(null);
         try (FileOutputStream stream = new FileOutputStream(new File(dir, name+".png"))) { image.compress(Bitmap.CompressFormat.PNG, 100, stream); }
     }
+    @android.annotation.TargetApi(29)
     @Test public void offlineCalendarSurvivesRotationAndCancelledFilePickers() throws Exception {
         scenario = ActivityScenario.launch(MainActivity.class);
         try {
@@ -71,6 +72,46 @@ public class TabletFlowTest {
                 Intents.intended(IntentMatchers.hasAction(Intent.ACTION_OPEN_DOCUMENT));
                 assertEquals("true", evaluate("window.vidaHasUnsaved()"));
             } finally { Intents.release(); }
+
+            // Exercise the real native write and WebView read using one disposable document.
+            android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+            android.content.ContentResolver resolver = context.getContentResolver();
+            android.content.ContentValues metadata = new android.content.ContentValues();
+            metadata.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "vida-local-qa-"+System.currentTimeMillis()+".json");
+            metadata.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+            android.net.Uri document = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, metadata);
+            assertNotNull(document);
+            Intents.init();
+            try {
+                Intents.intending(IntentMatchers.hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_OK,new Intent().setData(document)));
+                evaluate("document.querySelector('[data-action=export]').click()");
+                until("document.querySelector('#toast').textContent.includes('salvo no local escolhido')");
+                assertEquals("false", evaluate("window.vidaHasUnsaved()"));
+                String json;
+                try(java.io.InputStream input=resolver.openInputStream(document);java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream()) {
+                    byte[] buffer=new byte[8192]; int count;
+                    while((count=input.read(buffer))!=-1)bytes.write(buffer,0,count);
+                    json=new String(bytes.toByteArray(),java.nio.charset.StandardCharsets.UTF_8);
+                }
+                org.json.JSONObject backup=new org.json.JSONObject(json);
+                assertEquals("vida-local-completo",backup.getString("format"));
+                assertTrue(backup.getJSONObject("calendar").getJSONObject("yearNotes").toString().contains("Teste de nota anual no tablet"));
+                scenario.recreate();
+                until("document.querySelector('#vida-login-submit')");
+                evaluate("document.querySelector('#vida-password').value=String.fromCharCode(50,55,51,33);document.querySelector('#vida-login').requestSubmit();");
+                until("document.querySelector('[data-action=import-all]')");
+                assertEquals("false",evaluate("window.vidaHasUnsaved()"));
+                Intents.intending(IntentMatchers.hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_OK,new Intent().setData(document).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)));
+                evaluate("document.querySelector('[data-action=import-all]').click()");
+                until("document.querySelector('[data-action=confirm]') && document.querySelector('#modal-title').textContent.includes('Importar')");
+                evaluate("document.querySelector('[data-action=confirm]').click()");
+                until("document.querySelector('#toast').textContent.includes('Arquivo completo importado')");
+                evaluate("document.querySelector('[data-module=calendar]').click()");
+                until("document.querySelector('#visual-calendar')?.contentDocument?.querySelector('[data-year-note]') && !document.querySelector('#visual-calendar').contentDocument.querySelector('#app-shell').hidden");
+                evaluate("document.querySelector('#visual-calendar').contentDocument.querySelector('[data-year-note]').click()");
+                assertEquals("true",evaluate("document.querySelector('#visual-calendar').contentDocument.querySelector('#year-note').value==='Teste de nota anual no tablet'"));
+            } finally { Intents.release(); resolver.delete(document,null,null); }
+
         } finally { if(scenario!=null)scenario.close(); }
     }
 }
