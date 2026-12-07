@@ -75,8 +75,10 @@ public class MainActivity extends Activity {
         WebViewAssetLoader assets = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                WebResourceResponse response = assets.shouldInterceptRequest(request.getUrl());
-                String path = request.getUrl().getPath();
+                Uri uri = request.getUrl();
+                String path = uri.getPath();
+                if (path != null && path.endsWith("/")) uri = uri.buildUpon().appendPath("index.html").build();
+                WebResourceResponse response = assets.shouldInterceptRequest(uri);
                 if (response != null && path != null && (path.endsWith(".mjs") || path.endsWith(".js"))) response.setMimeType("text/javascript");
                 return response;
             }
@@ -97,6 +99,10 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Atualize o Android System WebView").setMessage("A exportação de JSON requer uma versão atual do Android System WebView. Atualize-o na Play Store antes de usar o aplicativo.").setPositiveButton("Fechar", (dialog, which) -> finish()).setCancelable(false).show();
         }
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                if (message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) android.util.Log.e("VidaLocalWeb", message.message() + " [" + message.sourceId() + ":" + message.lineNumber() + "]");
+                return true;
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
