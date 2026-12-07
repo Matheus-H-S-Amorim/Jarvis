@@ -1,0 +1,39 @@
+name: Gerar APK atualizado (rápido)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: npm run build:android-assets
+      - run: gradle --no-daemon -p android :app:assembleDebug
+      - name: Verificar e publicar APK
+        run: |
+          mkdir -p downloads
+          cp android/app/build/outputs/apk/debug/app-debug.apk downloads/VidaLocal-2.6.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose downloads/VidaLocal-2.6.0.apk
+          (cd downloads && sha256sum VidaLocal-2.6.0.apk > VidaLocal-2.6.0.sha256)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f downloads/VidaLocal-2.6.0.apk downloads/VidaLocal-2.6.0.sha256
+          git commit -m "Publish updated Vida Local 2.6.0 APK"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidaLocal-2.6.0
+          path: downloads/VidaLocal-2.6.0.apk
