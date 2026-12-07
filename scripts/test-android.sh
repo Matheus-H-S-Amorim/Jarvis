@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+export ANDROID_AVD_HOME="${RUNNER_TEMP:-/tmp}/vida-local-avd"
+mkdir -p "$ANDROID_AVD_HOME"
 trap 'tail -n 120 /tmp/vida-emulator.log 2>/dev/null || true' EXIT
 sdkmanager 'system-images;android-35;google_apis;x86_64' 'emulator'
-printf 'no\n' | avdmanager create avd --force --name vida-tablet --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_tablet'
+printf 'no\n' | avdmanager create avd --force --name vida-tablet --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_tablet' --path "$ANDROID_AVD_HOME/vida-tablet.avd"
 nohup emulator -avd vida-tablet -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -cores 2 > /tmp/vida-emulator.log 2>&1 &
 vida_emulator_pid=$!
 for attempt in {1..60}; do
