@@ -55,6 +55,7 @@ jobs:
         if: always()
         run: |
           if [ ! -f entrega-apk/VidaLocal-2.5.0.apk ]; then exit 0; fi
+          rm -rf downloads/verificacao-android
           mkdir -p downloads/verificacao-android
           cp entrega-apk/VidaLocal-2.5.0.apk downloads/VidaLocal-2.5.0.apk
           (cd downloads && sha256sum VidaLocal-2.5.0.apk > SHA256SUMS.txt)
