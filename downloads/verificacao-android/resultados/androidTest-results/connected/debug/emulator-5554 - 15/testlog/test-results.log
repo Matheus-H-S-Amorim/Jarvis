@@ -1,0 +1,162 @@
+INSTRUMENTATION_STATUS: class=br.com.matheus.vidalocal.TabletFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+br.com.matheus.vidalocal.TabletFlowTest:
+INSTRUMENTATION_STATUS: test=offlineCalendarSurvivesRotationAndCancelledFilePickers
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=br.com.matheus.vidalocal.TabletFlowTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Wanted to match 1 intents. Actually matched 0 intents.
+
+IntentMatcher: has action: is "android.intent.action.OPEN_DOCUMENT"
+
+Matched intents:[]
+
+Recorded intents:
+-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])
+at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+at java.lang.Thread.getStackTrace(Thread.java:1841)
+at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+at androidx.test.espresso.intent.Intents.intended(Intents.java:186)
+at androidx.test.espresso.intent.Intents.intended(Intents.java:164)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:78)
+... 32 trimmed
+Caused by: junit.framework.AssertionFailedError: Wanted to match 1 intents. Actually matched 0 intents.
+
+IntentMatcher: has action: is "android.intent.action.OPEN_DOCUMENT"
+
+Matched intents:[]
+
+Recorded intents:
+-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])
+at junit.framework.Assert.fail(Assert.java:50)
+at androidx.test.espresso.intent.VerificationModes$Times.verify(VerificationModes.java:80)
+at androidx.test.espresso.intent.Intents.internalIntended(Intents.java:341)
+at androidx.test.espresso.intent.Intents$2.check(Intents.java:190)
+at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+at android.os.Handler.handleCallback(Handler.java:959)
+at android.os.Handler.dispatchMessage(Handler.java:100)
+at android.os.Looper.loopOnce(Looper.java:232)
+at android.os.Looper.loop(Looper.java:317)
+at android.app.ActivityThread.main(ActivityThread.java:8705)
+at java.lang.reflect.Method.invoke(Native Method)
+at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+INSTRUMENTATION_STATUS: stream=
+Error in offlineCalendarSurvivesRotationAndCancelledFilePickers(br.com.matheus.vidalocal.TabletFlowTest):
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Wanted to match 1 intents. Actually matched 0 intents.
+
+IntentMatcher: has action: is "android.intent.action.OPEN_DOCUMENT"
+
+Matched intents:[]
+
+Recorded intents:
+-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])
+at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+at java.lang.Thread.getStackTrace(Thread.java:1841)
+at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+at androidx.test.espresso.intent.Intents.intended(Intents.java:186)
+at androidx.test.espresso.intent.Intents.intended(Intents.java:164)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:78)
+... 32 trimmed
+Caused by: junit.framework.AssertionFailedError: Wanted to match 1 intents. Actually matched 0 intents.
+
+IntentMatcher: has action: is "android.intent.action.OPEN_DOCUMENT"
+
+Matched intents:[]
+
+Recorded intents:
+-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])
+at junit.framework.Assert.fail(Assert.java:50)
+at androidx.test.espresso.intent.VerificationModes$Times.verify(VerificationModes.java:80)
+at androidx.test.espresso.intent.Intents.internalIntended(Intents.java:341)
+at androidx.test.espresso.intent.Intents$2.check(Intents.java:190)
+at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+at android.os.Handler.handleCallback(Handler.java:959)
+at android.os.Handler.dispatchMessage(Handler.java:100)
+at android.os.Looper.loopOnce(Looper.java:232)
+at android.os.Looper.loop(Looper.java:317)
+at android.app.ActivityThread.main(ActivityThread.java:8705)
+at java.lang.reflect.Method.invoke(Native Method)
+at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+INSTRUMENTATION_STATUS: test=offlineCalendarSurvivesRotationAndCancelledFilePickers
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 22.012
+There was 1 failure:
+1) offlineCalendarSurvivesRotationAndCancelledFilePickers(br.com.matheus.vidalocal.TabletFlowTest)
+androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Wanted to match 1 intents. Actually matched 0 intents.
+
+IntentMatcher: has action: is "android.intent.action.OPEN_DOCUMENT"
+
+Matched intents:[]
+
+Recorded intents:
+-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])
+at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+at java.lang.Thread.getStackTrace(Thread.java:1841)
+at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)
+at androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)
+at androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)
+at androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)
+at androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)
+at androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)
+at androidx.test.espresso.intent.Intents.intended(Intents.java:186)
+at androidx.test.espresso.intent.Intents.intended(Intents.java:164)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:78)
+... 32 trimmed
+Caused by: junit.framework.AssertionFailedError: Wanted to match 1 intents. Actually matched 0 intents.
+
+IntentMatcher: has action: is "android.intent.action.OPEN_DOCUMENT"
+
+Matched intents:[]
+
+Recorded intents:
+-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])
+at junit.framework.Assert.fail(Assert.java:50)
+at androidx.test.espresso.intent.VerificationModes$Times.verify(VerificationModes.java:80)
+at androidx.test.espresso.intent.Intents.internalIntended(Intents.java:341)
+at androidx.test.espresso.intent.Intents$2.check(Intents.java:190)
+at androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)
+at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)
+at androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)
+at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+at android.os.Handler.handleCallback(Handler.java:959)
+at android.os.Handler.dispatchMessage(Handler.java:100)
+at android.os.Looper.loopOnce(Looper.java:232)
+at android.os.Looper.loop(Looper.java:317)
+at android.app.ActivityThread.main(ActivityThread.java:8705)
+at java.lang.reflect.Method.invoke(Native Method)
+at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+

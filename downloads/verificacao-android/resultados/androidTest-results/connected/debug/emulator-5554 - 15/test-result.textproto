@@ -1,0 +1,82 @@
+# proto-message: google.testing.platform.proto.api.core.TestSuiteResult
+# 2026-12-07T00:24:46.912425907Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 1
+  device {
+    id: "emulator-5554"
+    friendly_name: "primary"
+  }
+}
+test_status: FAILED
+test_result {
+  test_case {
+    test_class: "TabletFlowTest"
+    test_package: "br.com.matheus.vidalocal"
+    test_method: "offlineCalendarSurvivesRotationAndCancelledFilePickers"
+    start_time {
+      seconds: 1796603062
+      nanos: 227000000
+    }
+    end_time {
+      seconds: 1796603084
+      nanos: 181000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Wanted to match 1 intents. Actually matched 0 intents.\n\nIntentMatcher: has action: is \"android.intent.action.OPEN_DOCUMENT\"\n\nMatched intents:[]\n\nRecorded intents:\n-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])\nat dalvik.system.VMStack.getThreadStackTrace(Native Method)\nat java.lang.Thread.getStackTrace(Thread.java:1841)\nat androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)\nat androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)\nat androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)\nat androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)\nat androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)\nat androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)\nat androidx.test.espresso.intent.Intents.intended(Intents.java:186)\nat androidx.test.espresso.intent.Intents.intended(Intents.java:164)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:78)\n... 32 trimmed\nCaused by: junit.framework.AssertionFailedError: Wanted to match 1 intents. Actually matched 0 intents.\n\nIntentMatcher: has action: is \"android.intent.action.OPEN_DOCUMENT\"\n\nMatched intents:[]\n\nRecorded intents:\n-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])\nat junit.framework.Assert.fail(Assert.java:50)\nat androidx.test.espresso.intent.VerificationModes$Times.verify(VerificationModes.java:80)\nat androidx.test.espresso.intent.Intents.internalIntended(Intents.java:341)\nat androidx.test.espresso.intent.Intents$2.check(Intents.java:190)\nat androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)\nat androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)\nat androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)\nat java.util.concurrent.FutureTask.run(FutureTask.java:264)\nat android.os.Handler.handleCallback(Handler.java:959)\nat android.os.Handler.dispatchMessage(Handler.java:100)\nat android.os.Looper.loopOnce(Looper.java:232)\nat android.os.Looper.loop(Looper.java:317)\nat android.app.ActivityThread.main(ActivityThread.java:8705)\nat java.lang.reflect.Method.invoke(Native Method)\nat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)\nat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)\n"
+    error_type: "junit.framework.AssertionFailedError"
+    stack_trace: "androidx.test.espresso.base.AssertionErrorHandler$AssertionFailedWithCauseError: Wanted to match 1 intents. Actually matched 0 intents.\n\nIntentMatcher: has action: is \"android.intent.action.OPEN_DOCUMENT\"\n\nMatched intents:[]\n\nRecorded intents:\n-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])\nat dalvik.system.VMStack.getThreadStackTrace(Native Method)\nat java.lang.Thread.getStackTrace(Thread.java:1841)\nat androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:35)\nat androidx.test.espresso.base.AssertionErrorHandler.handleSafely(AssertionErrorHandler.java:26)\nat androidx.test.espresso.base.DefaultFailureHandler$TypedFailureHandler.handle(DefaultFailureHandler.java:158)\nat androidx.test.espresso.base.DefaultFailureHandler.handle(DefaultFailureHandler.java:120)\nat androidx.test.espresso.ViewInteraction.waitForAndHandleInteractionResults(ViewInteraction.java:387)\nat androidx.test.espresso.ViewInteraction.check(ViewInteraction.java:366)\nat androidx.test.espresso.intent.Intents.intended(Intents.java:186)\nat androidx.test.espresso.intent.Intents.intended(Intents.java:164)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:78)\n... 32 trimmed\nCaused by: junit.framework.AssertionFailedError: Wanted to match 1 intents. Actually matched 0 intents.\n\nIntentMatcher: has action: is \"android.intent.action.OPEN_DOCUMENT\"\n\nMatched intents:[]\n\nRecorded intents:\n-Intent { act=android.intent.action.CREATE_DOCUMENT cat=[android.intent.category.OPENABLE] typ=application/json (has extras) } handling packages:[[]], extras:[Bundle[{android.intent.extra.TITLE=vida-local-completo-2026-12-07T00-24-41-214Z.json}]])\nat junit.framework.Assert.fail(Assert.java:50)\nat androidx.test.espresso.intent.VerificationModes$Times.verify(VerificationModes.java:80)\nat androidx.test.espresso.intent.Intents.internalIntended(Intents.java:341)\nat androidx.test.espresso.intent.Intents$2.check(Intents.java:190)\nat androidx.test.espresso.ViewInteraction$SingleExecutionViewAssertion.check(ViewInteraction.java:488)\nat androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:346)\nat androidx.test.espresso.ViewInteraction$2.call(ViewInteraction.java:319)\nat java.util.concurrent.FutureTask.run(FutureTask.java:264)\nat android.os.Handler.handleCallback(Handler.java:959)\nat android.os.Handler.dispatchMessage(Handler.java:100)\nat android.os.Looper.loopOnce(Looper.java:232)\nat android.os.Looper.loop(Looper.java:317)\nat android.app.ActivityThread.main(ActivityThread.java:8705)\nat java.lang.reflect.Method.invoke(Native Method)\nat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)\nat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/logcat-br.com.matheus.vidalocal.TabletFlowTest-offlineCalendarSurvivesRotationAndCancelledFilePickers.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 15/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
