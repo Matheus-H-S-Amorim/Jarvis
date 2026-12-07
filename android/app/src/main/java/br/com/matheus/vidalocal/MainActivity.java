@@ -32,6 +32,7 @@ import java.util.concurrent.Executors;
 
 /** The complete static app is bundled; records only leave memory through SAF. */
 public class MainActivity extends Activity {
+    public static final int WEB_VIEW_ID = View.generateViewId();
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/assets/www/index.html";
     private static final int PICK_FILE = 100, EXPORT_JSON = 101;
@@ -46,7 +47,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(248, 248, 245));
-        web.setId(1001);
+        web.setId(WEB_VIEW_ID);
         web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         setContentView(web);
         // Android 15 edge-to-edge: leave room for status/navigation bars and IME.
