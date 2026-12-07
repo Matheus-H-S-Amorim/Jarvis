@@ -50,14 +50,20 @@ public class TabletFlowTest {
             until("document.querySelector('#visual-calendar')?.contentDocument?.querySelector('[data-year-note]') && !document.querySelector('#visual-calendar').contentDocument.querySelector('#app-shell').hidden");
             evaluate("var d=document.querySelector('#visual-calendar').contentDocument;d.querySelector('[data-year-note]').click();d.querySelector('#year-note').value='Teste de nota anual no tablet';d.querySelector('#year-note').dispatchEvent(new Event('input',{bubbles:true}));d.querySelector('#year-form').requestSubmit();");
             until("window.vidaHasUnsaved() && document.querySelector('[data-file-status]').textContent.includes('não exportadas')");
+            evaluate("var d=document.querySelector('#visual-calendar').contentDocument;var y=d.querySelector('[data-band-month]').dataset.bandMonth.slice(0,4);d.querySelector('[data-band-month]').click();d.querySelector('#band-start').value=y+'-01';d.querySelector('#band-end').value=y+'-03';d.querySelector('#band-note').value='Contorno contínuo de três meses';d.querySelector('#band-form').requestSubmit();");
+            until("document.querySelector('#visual-calendar').contentDocument.querySelectorAll('.month-outline path[data-band-id]').length===1");
             scenario.onActivity(activity -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
             until("innerHeight>innerWidth");
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+            assertEquals("true",evaluate("var d=document.querySelector('#visual-calendar').contentDocument;d.documentElement.scrollWidth<=d.defaultView.innerWidth+1"));
+            assertEquals("true",evaluate("var p=document.querySelector('#visual-calendar').contentDocument.querySelector('.month-outline path');(p.getAttribute('d').match(/M/g)||[]).length===1 && parseFloat(getComputedStyle(p).strokeWidth)>=4.5"));
             screenshot("tablet-retrato");
             scenario.onActivity(activity -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
             until("innerWidth>innerHeight");
             assertEquals("true", evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
             assertEquals("true", evaluate("document.querySelector('#visual-calendar').contentDocument.querySelector('#year-note').value==='Teste de nota anual no tablet'"));
+            until("document.querySelector('#visual-calendar').contentDocument.querySelectorAll('.month-outline path[data-band-id]').length===1");
+            assertEquals("true",evaluate("var d=document.querySelector('#visual-calendar').contentDocument;d.documentElement.scrollWidth<=d.defaultView.innerWidth+1"));
             screenshot("tablet-paisagem");
             Intents.init();
             try {
