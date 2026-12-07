@@ -115,7 +115,7 @@ let calendarActive=false,calendarRevision=0,calendarGeneration=0,calendarRequest
 function hasCalendarDrafts(){return !!($('dialog[open] [data-manual-dirty]')||($('#month-editor').open&&$('#list-input').value.trim())||drag||saveFailed)}
 function reportDraft(){if(window.parent&&window.parent!==window)window.parent.postMessage({type:'jarvis:calendar-draft',dirty:hasCalendarDrafts()},location.origin)}
 document.addEventListener('input',event=>{if(event.target.closest('dialog')){if(!event.target.closest('#add-item'))event.target.dataset.manualDirty='true';reportDraft()}});
-document.addEventListener('close',reportDraft,true);
+document.addEventListener('close',event=>{event.target.querySelectorAll('[data-manual-dirty]').forEach(field=>delete field.dataset.manualDirty);reportDraft()},true);
 $('#login-form').onsubmit=event=>{event.preventDefault();$('#login-error').textContent='Abra o calendário pela página inicial do Vida Local.'};
 function lockApp(){window.parent.postMessage({type:'jarvis:lock'},location.origin)}
 $('#lock-app').onclick=lockApp;
