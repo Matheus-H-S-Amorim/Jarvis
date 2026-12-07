@@ -1,8 +1,8 @@
-import {api} from './platform.js';
-import {actions, e, initialize, isSaving, toast, confirmAction} from './core.js';
-import {MAX_FILE_BYTES} from './portable-data.js';
-import {flushCalendar, hasUnsaved} from './browser-runtime.js';
-import {nativeExport} from './android-files.js';
+import {api} from './platform.js?v=notes-themes-20261206';
+import {actions, e, initialize, isSaving, toast, confirmAction} from './core.js?v=notes-themes-20261206';
+import {MAX_FILE_BYTES} from './portable-data.js?v=notes-themes-20261206';
+import {flushCalendar, hasUnsaved} from './browser-runtime.js?v=notes-themes-20261206';
+import {nativeExport} from './android-files.js?v=notes-themes-20261206';
 
 async function response(path, options) {
   const result = await api(path, options), value = await result.json();

@@ -1,4 +1,4 @@
-import {defaultPreferences, validatePreferences} from './portable-data.js';
+import {defaultPreferences, validatePreferences} from './portable-data.js?v=notes-themes-20261206';
 let preferences = defaultPreferences();
 export const readPreferences = () => structuredClone(preferences);
 export function replacePreferences(value) {

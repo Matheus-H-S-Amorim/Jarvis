@@ -1,5 +1,5 @@
-import {readPreferences,setPreference} from './preferences.js';
-import {actions,button,toast} from './core.js';
+import {readPreferences,setPreference} from './preferences.js?v=notes-themes-20261206';
+import {actions,button,toast} from './core.js?v=notes-themes-20261206';
 let timer={remaining:90,end:0,finished:false},audio=null,nodes=[],scheduled=false;
 timer=readPreferences().restTimer;
 const save=()=>setPreference('restTimer',timer);

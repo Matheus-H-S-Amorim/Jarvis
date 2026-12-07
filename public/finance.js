@@ -1,4 +1,4 @@
-import {state,ui,e,money,number,icon,button,addButton,progress,panel,stat,stats,collection,sum,monthly,percent,donut,lineChart,actions,today,fmtDate,empty,edit} from './core.js';
+import {state,ui,e,money,number,icon,button,addButton,progress,panel,stat,stats,collection,sum,monthly,percent,donut,lineChart,actions,today,fmtDate,empty,edit} from './core.js?v=notes-themes-20261206';
 export const tabs=['Dashboard','Meu financeiro','Investimentos','Desejos','Viagem','Simuladores','Limites','Relatórios','Saúde financeira'];
 export function totals(){const rows=monthly('transactions');const income=sum(rows.filter(r=>r.type==='Receita'),'amount'),expense=sum(rows.filter(r=>r.type==='Despesa'),'amount');return {rows,income,expense,balance:income-expense,assets:sum(state.investments,'amount')}}
 export function expenseGroups(){const groups={};monthly('transactions').filter(r=>r.type==='Despesa').forEach(r=>groups[r.category]=(groups[r.category]||0)+r.amount);return Object.entries(groups).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value)}

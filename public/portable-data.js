@@ -1,9 +1,9 @@
-import {blankState, validateState} from '../lib/state.mjs';
+import {blankState, validateState} from '../lib/state.mjs?v=notes-themes-20261206';
 
 export const PORTABLE_FORMAT = 'vida-local-completo';
 export const MAX_FILE_BYTES = 32 * 1024 * 1024;
 export const emptyCalendar = () => ({version: 2, notes: [], lists: {}, yearNotes: {}, monthBands: [], sound: true, hideDays: false});
-export const defaultPreferences = () => ({theme: 'system', moduleOrder: [], assistantMotion: 'full', restTimer: {remaining: 90, end: 0, finished: false}, workoutTimer: null});
+export const defaultPreferences = () => ({aesthetic: 'soft', sidebarCollapsed: false, theme: 'system', moduleOrder: [], assistantMotion: 'full', restTimer: {remaining: 90, end: 0, finished: false}, workoutTimer: null});
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const validId = value => typeof value === 'string' && value.length > 0 && value.length <= 300 && !['__proto__', 'constructor', 'prototype'].includes(value);
 const validText = (value, max = 4400) => typeof value === 'string' && value.length <= max;
@@ -52,11 +52,12 @@ export function validatePreferences(input = {}) {
   if (!object(input)) throw Error('Preferências inválidas.');
   const preferences = {...defaultPreferences(), ...input};
   if (!['system', 'light', 'dark'].includes(preferences.theme) || !['full', 'paused'].includes(preferences.assistantMotion) || !Array.isArray(preferences.moduleOrder) || preferences.moduleOrder.length > 30 || preferences.moduleOrder.some(key => typeof key !== 'string' || !/^[a-z-]{1,40}$/.test(key))) throw Error('Preferências inválidas.');
+  if(!['soft','noir','majestic','studio'].includes(preferences.aesthetic)||typeof preferences.sidebarCollapsed!=='boolean')throw Error('Tema visual inválido.');
   const timer = preferences.restTimer;
   if (!object(timer) || !Number.isInteger(timer.remaining) || timer.remaining < 0 || timer.remaining > 86400 || !Number.isSafeInteger(timer.end) || timer.end < 0 || typeof timer.finished !== 'boolean') throw Error('Temporizador inválido.');
   const workout = preferences.workoutTimer;
   if (workout !== null && (!object(workout) || !Number.isSafeInteger(workout.started) || workout.started < 0 || !validId(workout.planId) || !validText(workout.name, 20000))) throw Error('Cronômetro de treino inválido.');
-  return {theme: preferences.theme, moduleOrder: [...new Set(preferences.moduleOrder)], assistantMotion: preferences.assistantMotion, restTimer: {remaining: timer.remaining, end: timer.end, finished: timer.finished}, workoutTimer: workout && {started: workout.started, planId: workout.planId, name: workout.name}};
+  return {aesthetic: preferences.aesthetic, sidebarCollapsed: preferences.sidebarCollapsed, theme: preferences.theme, moduleOrder: [...new Set(preferences.moduleOrder)], assistantMotion: preferences.assistantMotion, restTimer: {remaining: timer.remaining, end: timer.end, finished: timer.finished}, workoutTimer: workout && {started: workout.started, planId: workout.planId, name: workout.name}};
 }
 
 export function parseImport(payload) {

@@ -1,7 +1,7 @@
-import {readPreferences,setPreference} from './preferences.js';
-import {api,isBrowser} from './platform.js';
-import {state,ui,e,icon,button,actions,today,mutate,confirmAction,toast} from './core.js';
-import {localAnswer} from './local-assistant.js';
+import {readPreferences,setPreference} from './preferences.js?v=notes-themes-20261206';
+import {api,isBrowser} from './platform.js?v=notes-themes-20261206';
+import {state,ui,e,icon,button,actions,today,mutate,confirmAction,toast} from './core.js?v=notes-themes-20261206';
+import {localAnswer} from './local-assistant.js?v=notes-themes-20261206';
 
 const a={messages:[],date:today(),phase:'idle',draft:'',color:'blue',voice:false,busy:false,status:null,statusLoading:false,statusAttempted:false,error:'',speechNote:'Texto sempre disponível. Voz usa apenas recursos locais compatíveis.'};
 let recognition=null,audioStream=null,audioContext=null,raf=0,utterance=null;

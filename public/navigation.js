@@ -1,4 +1,4 @@
-import {readPreferences,setPreference} from './preferences.js';
+import {readPreferences,setPreference} from './preferences.js?v=notes-themes-20261206';
 export const defaultModuleOrder=['overview','calendar','assistant','routine','diet','workout','finance','house','reading','english','health'];
 export function normalizeModuleOrder(saved,keys=defaultModuleOrder){const valid=Array.isArray(saved)?saved.filter((k,i)=>keys.includes(k)&&saved.indexOf(k)===i):[];return [...valid,...keys.filter(k=>!valid.includes(k))]}
 let order=readPreferences().moduleOrder;

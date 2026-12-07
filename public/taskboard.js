@@ -1,5 +1,5 @@
-import {state,e,days,button,addButton,panel,actions,edit,mutate,toast,fmtDate,safeColor,collection} from './core.js';
-import {taskStatuses,taskPriorities,moveTask} from './task-state.js';
+import {state,e,days,button,addButton,panel,actions,edit,mutate,toast,fmtDate,safeColor,collection} from './core.js?v=notes-themes-20261206';
+import {taskStatuses,taskPriorities,moveTask} from './task-state.js?v=notes-themes-20261206';
 const drafts=new Map();
 let categoryFilter='',priorityFilter='',search='';
 export function weeklyPlanner(){return panel('Minha semana · um modelo para o seu dia a dia',`<p class="muted">Um espaço permanente para o que você quer fazer em cada dia. Sem datas: o plano fica aqui até você alterá-lo.</p><div class="week-planner">${days.map((day,i)=>{const stored=state.weeklyPlan.find(r=>r.day===day)?.notes||'';const content=drafts.get(day)??stored;return `<form class="week-plan-form" data-day="${day}" style="--day-accent:${['#758cbb','#9b7fc2','#729b7a','#c49b61','#b97895','#5b9da9','#929568'][i]}"><h3>${day}</h3><label class="sr-only" for="weekly-${i}">Planos de ${day}</label><textarea id="weekly-${i}" name="notes" rows="7" maxlength="20000" placeholder="O que fazer neste dia?\n\n• Estudos\n• Compromissos\n• Tempo para você">${e(content)}</textarea><div><small class="plan-save-state" role="status">${drafts.has(day)?'Alterações não salvas':stored?'Plano salvo':'Seu espaço para planejar'}</small><button type="submit" class="btn small" aria-label="Salvar plano de ${day}">Salvar</button></div></form>`}).join('')}</div>`)}

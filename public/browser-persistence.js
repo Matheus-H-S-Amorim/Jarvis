@@ -1,6 +1,6 @@
 // Compatibility reader only. Normal use never opens browser storage.
-import {validateState} from '../lib/state.mjs';
-import {emptyCalendar, validateCalendar, defaultPreferences, validatePreferences} from './portable-data.js';
+import {validateState} from '../lib/state.mjs?v=notes-themes-20261206';
+import {emptyCalendar, validateCalendar, defaultPreferences, validatePreferences} from './portable-data.js?v=notes-themes-20261206';
 const encoder = new TextEncoder(), decoder = new TextDecoder();
 export function from64(text) {
   if (typeof text !== 'string' || text.length > 48000000) throw Error('Arquivo antigo inválido.');

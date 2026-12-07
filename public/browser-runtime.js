@@ -1,5 +1,5 @@
-import {ManualSession, parseImport} from './portable-data.js';
-import {readPreferences, replacePreferences} from './preferences.js';
+import {ManualSession, parseImport} from './portable-data.js?v=notes-themes-20261206';
+import {readPreferences, replacePreferences} from './preferences.js?v=notes-themes-20261206';
 const INITIAL_VERIFIER = '51a5361346acbd035377432a359bfc946038949d729685a09b06908252cf195b';
 let session = null, sessionSecret = '', resolveReady;
 const ready = new Promise(resolve => resolveReady = resolve);
@@ -57,7 +57,7 @@ export async function request(path, options = {}) {
     if (path === '/api/portable/exported' && method === 'POST') { const input = JSON.parse(options.body); session.markExported(input.changes, input.filename); changed(); return Response.json(session.status()); }
     if (path === '/api/portable/preview' && method === 'POST') {
       const input = JSON.parse(options.body); let payload = input.payload;
-      if (['jarvis-encrypted-v1', 'vida-local-encrypted-v1'].includes(payload?.format)) payload = await (await import('./browser-persistence.js')).decodeOldFile(payload, sessionSecret);
+      if (['jarvis-encrypted-v1', 'vida-local-encrypted-v1'].includes(payload?.format)) payload = await (await import('./browser-persistence.js?v=notes-themes-20261206')).decodeOldFile(payload, sessionSecret);
       return Response.json(parseImport(payload));
     }
     if (path === '/api/portable/import' && method === 'POST') {
@@ -67,7 +67,7 @@ export async function request(path, options = {}) {
       return Response.json({state: session.read(), status: session.status()});
     }
     if (path === '/api/portable/recover' && window.VidaLocalFiles) throw Error('Recupere os dados no navegador onde usava a versão antiga, exporte o JSON completo e importe-o neste aplicativo.');
-    if (path === '/api/portable/recover' && method === 'GET') return Response.json(await (await import('./browser-persistence.js')).recoverOldBrowser(sessionSecret));
+    if (path === '/api/portable/recover' && method === 'GET') return Response.json(await (await import('./browser-persistence.js?v=notes-themes-20261206')).recoverOldBrowser(sessionSecret));
     if (path === '/api/assistant/status') return Response.json({configured: false, browserOnly: true, model: '', models: [], callsToday: 0, dailyLimit: 0, diagnostics: {}, topics: [], storage: 'Arquivo JSON · exportação manual', keyPersistence: 'none'});
     return Response.json({error: 'Este recurso depende do programa local com servidor. Execute INICIAR.cmd para usá-lo.'}, {status: 501});
   } catch (err) { return Response.json({error: err.message}, {status: 409}); }

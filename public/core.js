@@ -1,5 +1,5 @@
-import {api,isBrowser} from './platform.js';
-import {upgradeTasks,taskStatuses,taskPriorities,moveTask} from './task-state.js';
+import {api,isBrowser} from './platform.js?v=notes-themes-20261206';
+import {upgradeTasks,taskStatuses,taskPriorities,moveTask} from './task-state.js?v=notes-themes-20261206';
 export let state;
 export const ui={module:'overview',tab:'Meu dia',month:today().slice(0,7),week:0,search:'',book:null};
 export const actions={};
@@ -103,7 +103,7 @@ export function lineChart(values,labels,color='#8a72b0',currency=true){
  return `<div class="chart-line"><svg viewBox="0 0 740 185" role="img" aria-label="${e(labels.map((l,i)=>l+': '+(currency?money(values[i]):number(values[i]))).join('; '))}"><defs><linearGradient id="area-${color.replace('#','')}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".25"/><stop offset="1" stop-color="${color}" stop-opacity=".02"/></linearGradient></defs>${[0,.5,1].map(v=>`<line x1="55" x2="710" y1="${20+v*125}" y2="${20+v*125}" stroke="var(--line)"/><text x="46" y="${24+v*125}" text-anchor="end">${e(currency?number((max-v*range)/1000)+'k':number(max-v*range))}</text>`).join('')}<polygon points="55,145 ${pts} ${55+(values.length-1)*(650/Math.max(values.length-1,1))},145" fill="url(#area-${color.replace('#','')})"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5"/>${values.map((v,i)=>`<circle cx="${55+i*(650/Math.max(values.length-1,1))}" cy="${y(v)}" r="3" fill="${color}"><title>${e(labels[i])}: ${currency?money(v):number(v)}</title></circle>`).join('')}${labels.map((l,i)=>`<text x="${55+i*(650/Math.max(labels.length-1,1))}" y="174" text-anchor="middle">${e(l)}</text>`).join('')}</svg></div>`;
 }
 export function donut(entries){const total=sum(entries,'value');if(!total)return empty('Sem valores para este período.');let cursor=0;const gradient=entries.map((v,i)=>{const start=cursor;cursor+=v.value/total*100;return `${colors[i%colors.length]} ${start}% ${cursor}%`}).join(',');return `<div class="donut-layout"><div class="donut" style="background:conic-gradient(${gradient})" role="img" aria-label="${e(entries.map(v=>v.label+': '+money(v.value)).join('; '))}"><div><small>Total</small><strong>${money(total)}</strong></div></div><div class="legend">${entries.map((v,i)=>`<div><span class="color-dot" style="background:${colors[i%colors.length]}"></span><span>${e(v.label)}</span><strong>${money(v.value)}</strong></div>`).join('')}</div></div>`}
-export async function downloadJSON(){return(await import('./file-actions.js')).exportEverything()}
+export async function downloadJSON(){return(await import('./file-actions.js?v=notes-themes-20261206')).exportEverything()}
 
 actions.add=el=>edit(el.dataset.list,undefined,el.dataset.category?{categoryId:el.dataset.category}:{});
 actions.edit=el=>edit(el.dataset.list,el.dataset.id);

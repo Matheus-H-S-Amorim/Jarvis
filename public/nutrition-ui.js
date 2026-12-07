@@ -1,5 +1,5 @@
-import {state,e,stats,stat,panel,button,actions,edit,mutate,toast,today,fmtDate,collection,days} from './core.js';
-import {nutrientFields,nutritionTotals,scaledNutrition,macroLine} from './nutrition.js';
+import {state,e,stats,stat,panel,button,actions,edit,mutate,toast,today,fmtDate,collection,days} from './core.js?v=notes-themes-20261206';
+import {nutrientFields,nutritionTotals,scaledNutrition,macroLine} from './nutrition.js?v=notes-themes-20261206';
 export {macroLine};
 export function totalsLine(rows){const totals=nutritionTotals(rows);return macroLine(Object.fromEntries(nutrientFields.filter(([key])=>totals[key].known).map(([key])=>[key,totals[key].value])))||'Nutrição não informada'}
 export function nutritionSummary(rows,title){const totals=nutritionTotals(rows);return `<section class="nutrition-summary"><h3>${e(title)}</h3>${stats(nutrientFields.map(([key,label,unit])=>{const t=totals[key];return stat(label,t.known?t.value.toLocaleString('pt-BR',{maximumFractionDigits:1})+' '+unit:'—','apple',key==='calories'?'amber':'',`${t.known}/${t.count} registros com este dado`)}))}<p class="footnote">Soma apenas valores informados. Campos vazios não são estimados e podem tornar o total parcial.</p></section>`}

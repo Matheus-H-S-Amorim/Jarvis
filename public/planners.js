@@ -1,5 +1,5 @@
-import {state,ui,e,money,icon,button,addButton,panel,stat,stats,collection,sum,percent,progress,actions,empty,edit,mutate,toast,days,safeColor,confirmAction,today} from './core.js';
-import {nutritionSummary,recipeNutrition,nutritionDiary,macroLine,totalsLine} from './nutrition-ui.js';
+import {state,ui,e,money,icon,button,addButton,panel,stat,stats,collection,sum,percent,progress,actions,empty,edit,mutate,toast,days,safeColor,confirmAction,today} from './core.js?v=notes-themes-20261206';
+import {nutritionSummary,recipeNutrition,nutritionDiary,macroLine,totalsLine} from './nutrition-ui.js?v=notes-themes-20261206';
 export const houseTabs=['Cômodos','Mercado','Rotina','Despensa','Cardápio','Manutenção','Co-op','Segurança','Utilidades'];
 export const dietTabs=['Cardápio','Jejum','Receitas','Lista','Diário'];
 const mealKinds=['Café da manhã','Almoço','Lanche','Jantar','Ceia','Pós-treino'];
