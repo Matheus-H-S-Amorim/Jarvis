@@ -49,13 +49,15 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.rgb(248, 248, 245));
         web.setId(WEB_VIEW_ID);
         web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-        setContentView(web);
-        // Android 15 edge-to-edge: leave room for status/navigation bars and IME.
-        web.setOnApplyWindowInsetsListener((view, insets) -> {
+        android.widget.FrameLayout screen = new android.widget.FrameLayout(this);
+        screen.addView(web, new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(screen);
+        // Apply system insets to a native container, keeping WebView touch coordinates exact.
+        screen.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(), insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets;
         });
-        web.requestApplyInsets();
+        screen.requestApplyInsets();
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(false);
