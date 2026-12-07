@@ -28,6 +28,16 @@ public class TabletFlowTest {
         scenario.onActivity(activity -> ((WebView)activity.findViewById(MainActivity.WEB_VIEW_ID)).evaluateJavascript(code, result -> { value.set(result); latch.countDown(); }));
         assertTrue("JavaScript respondeu", latch.await(10, TimeUnit.SECONDS)); return value.get();
     }
+    private void tap(String selector) throws Exception {
+        String point = evaluate("(()=>{const el=document.querySelector("+org.json.JSONObject.quote(selector)+");el.scrollIntoView({behavior:'instant',block:'center'});const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth]})()");
+        org.json.JSONArray coordinates = new org.json.JSONArray(point);
+        final double x=coordinates.getDouble(0), y=coordinates.getDouble(1), width=coordinates.getDouble(2);
+        androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withId(MainActivity.WEB_VIEW_ID)).perform(new androidx.test.espresso.action.GeneralClickAction(androidx.test.espresso.action.Tap.SINGLE, view -> {
+            int[] origin=new int[2]; view.getLocationOnScreen(origin);
+            float scale=(view.getWidth()-view.getPaddingLeft()-view.getPaddingRight())/(float)width;
+            return new float[]{origin[0]+view.getPaddingLeft()+(float)x*scale,origin[1]+view.getPaddingTop()+(float)y*scale};
+        },androidx.test.espresso.action.Press.FINGER));
+    }
     private void until(String condition) throws Exception {
         for (int i=0; i<100; i++) { if ("true".equals(evaluate("Boolean("+condition+")"))) return; Thread.sleep(200); }
         fail("Condição não satisfeita: "+condition+"; "+evaluate("JSON.stringify({url:location.href,ready:document.readyState,runtime:typeof window.vidaHasUnsaved,text:document.body.innerText.slice(0,1200)})"));
@@ -68,12 +78,12 @@ public class TabletFlowTest {
             Intents.init();
             try {
                 Intents.intending(IntentMatchers.hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null));
-                evaluate("document.querySelector('[data-action=export]').click()");
+                tap("[data-action=export]");
                 until("document.querySelector('#toast').textContent.includes('cancelada')");
                 assertEquals("true", evaluate("window.vidaHasUnsaved()"));
                 Intents.intended(IntentMatchers.hasAction(Intent.ACTION_CREATE_DOCUMENT));
                 Intents.intending(IntentMatchers.hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null));
-                evaluate("document.querySelector('[data-action=import-all]').click()");
+                tap("[data-action=import-all]");
                 Thread.sleep(500);
                 Intents.intended(IntentMatchers.hasAction(Intent.ACTION_OPEN_DOCUMENT));
                 assertEquals("true", evaluate("window.vidaHasUnsaved()"));
@@ -90,7 +100,7 @@ public class TabletFlowTest {
             Intents.init();
             try {
                 Intents.intending(IntentMatchers.hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_OK,new Intent().setData(document)));
-                evaluate("document.querySelector('[data-action=export]').click()");
+                tap("[data-action=export]");
                 until("document.querySelector('#toast').textContent.includes('salvo no local escolhido')");
                 assertEquals("false", evaluate("window.vidaHasUnsaved()"));
                 String json;
@@ -108,7 +118,7 @@ public class TabletFlowTest {
                 until("document.querySelector('[data-action=import-all]')");
                 assertEquals("false",evaluate("window.vidaHasUnsaved()"));
                 Intents.intending(IntentMatchers.hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWith(new Instrumentation.ActivityResult(Activity.RESULT_OK,new Intent().setData(document).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)));
-                evaluate("document.querySelector('[data-action=import-all]').click()");
+                tap("[data-action=import-all]");
                 until("document.querySelector('[data-action=confirm]') && document.querySelector('#modal-title').textContent.includes('Importar')");
                 evaluate("document.querySelector('[data-action=confirm]').click()");
                 until("document.querySelector('#toast').textContent.includes('Arquivo completo importado')");
