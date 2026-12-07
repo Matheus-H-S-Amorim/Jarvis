@@ -23,6 +23,8 @@ document.querySelector('#vida-login')?.addEventListener('submit', async event =>
   } catch (err) { error.textContent = err.message || 'Não foi possível abrir a sessão.'; }
   finally { button.disabled = false; button.textContent = 'Entrar'; }
 });
+const loginButton = document.querySelector('#vida-login-submit');
+if (loginButton) loginButton.disabled = false;
 function frame() { return document.querySelector('#visual-calendar'); }
 function post(message) { frame()?.contentWindow?.postMessage(message, location.origin); }
 function changed() { document.dispatchEvent(new CustomEvent('vida:file-status', {detail: session?.status()})); }
