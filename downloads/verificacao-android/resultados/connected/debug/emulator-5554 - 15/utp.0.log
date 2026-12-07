@@ -1,0 +1,48 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "br.com.matheus.vidalocal"
+    test_package: "br.com.matheus.vidalocal.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/br.com.matheus.vidalocal/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/apk/debug/app-debug.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/apk/debug/app-debug.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/Jarvis/Jarvis/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/br.com.matheus.vidalocal/additional_test_output to /home/runner/work/Jarvis/Jarvis/android/app/build/outputs/connected_android_test_additional_output/debugAndroidTest/connected/emulator-5554 - 15
+INFO: Stop logcat streaming.
+INFO: Uninstalling br.com.matheus.vidalocal for device emulator-5554.
+INFO: Uninstalling br.com.matheus.vidalocal.test for device emulator-5554.
+SEVERE: Execute br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers: FAILED
+org.junit.ComparisonFailure: org.junit.ComparisonFailure: O toque atingiu o botão correto expected:<"[export]"> but was:<"[]">
+at org.junit.Assert.assertEquals(Assert.java:117)
+at br.com.matheus.vidalocal.TabletFlowTest.tap(TabletFlowTest.java:40)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
+
+org.junit.ComparisonFailure: O toque atingiu o botão correto expected:<"[export]"> but was:<"[]">
+at org.junit.Assert.assertEquals(Assert.java:117)
+at br.com.matheus.vidalocal.TabletFlowTest.tap(TabletFlowTest.java:40)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
