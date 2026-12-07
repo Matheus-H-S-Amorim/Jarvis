@@ -29,25 +29,32 @@ public class TabletFlowTest {
         assertTrue("JavaScript respondeu", latch.await(10, TimeUnit.SECONDS)); return value.get();
     }
     private void tap(String selector) throws Exception {
-        String point = evaluate("(()=>{const el=document.querySelector("+org.json.JSONObject.quote(selector)+");el.scrollIntoView({behavior:'instant',block:'center'});const r=el.getBoundingClientRect();window.__qaTap='';document.addEventListener('click',event=>window.__qaTap=event.target.closest('[data-action]')?.dataset.action||event.target.tagName,{once:true,capture:true});return [r.left+r.width/2,r.top+r.height/2,innerWidth,el.dataset.action]})()");
-        org.json.JSONArray coordinates = new org.json.JSONArray(point);
-        final double x=coordinates.getDouble(0), y=coordinates.getDouble(1), width=coordinates.getDouble(2);
-        androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withId(MainActivity.WEB_VIEW_ID)).perform(new androidx.test.espresso.action.GeneralClickAction(androidx.test.espresso.action.Tap.SINGLE, view -> {
-            int[] origin=new int[2]; view.getLocationOnScreen(origin);
-            float scale=(view.getWidth()-view.getPaddingLeft()-view.getPaddingRight())/(float)width;
-            return new float[]{origin[0]+view.getPaddingLeft()+(float)x*scale,origin[1]+view.getPaddingTop()+(float)y*scale};
-        },androidx.test.espresso.action.Press.FINGER));
-        assertEquals("O toque atingiu o botão correto", org.json.JSONObject.quote(coordinates.getString(3)),evaluate("window.__qaTap"));
+        evaluate("(()=>{const el=document.querySelector("+org.json.JSONObject.quote(selector)+");el.scrollIntoView({behavior:'instant',block:'center'});window.__qaTap='';document.addEventListener('click',event=>window.__qaTap=event.target.closest('[data-action]')?.dataset.action||event.target.tagName,{once:true,capture:true});})()");
+        String action=selector.contains("import")?"import-all":"export";
+        String label=action.equals("export")?"Exportar tudo (.json)":"Importar JSON";
+        androidx.test.uiautomator.UiDevice device=androidx.test.uiautomator.UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+        androidx.test.uiautomator.UiObject2 button=device.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.text(label)),10000);
+        if(button==null)button=device.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.desc(label)),5000);
+        assertNotNull("Botão acessível: "+label,button);
+        button.click();
+        until("window.__qaTap === "+org.json.JSONObject.quote(action));
     }
     private void until(String condition) throws Exception {
         for (int i=0; i<100; i++) { if ("true".equals(evaluate("Boolean("+condition+")"))) return; Thread.sleep(200); }
         fail("Condição não satisfeita: "+condition+"; "+evaluate("JSON.stringify({url:location.href,ready:document.readyState,runtime:typeof window.vidaHasUnsaved,text:document.body.innerText.slice(0,1200)})"));
     }
+    @android.annotation.TargetApi(29)
     private void screenshot(String name) throws Exception {
         Bitmap image = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
         assertNotNull(image);
-        File dir = InstrumentationRegistry.getInstrumentation().getTargetContext().getExternalFilesDir(null);
-        try (FileOutputStream stream = new FileOutputStream(new File(dir, name+".png"))) { image.compress(Bitmap.CompressFormat.PNG, 100, stream); }
+        android.content.ContentResolver resolver=InstrumentationRegistry.getInstrumentation().getTargetContext().getContentResolver();
+        android.content.ContentValues values=new android.content.ContentValues();
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,name+".png");
+        values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE,"image/png");
+        values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,"Download/vida-local-qa");
+        android.net.Uri uri=resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,values);
+        assertNotNull(uri);
+        try(java.io.OutputStream stream=resolver.openOutputStream(uri)){image.compress(Bitmap.CompressFormat.PNG,100,stream);}
     }
     @android.annotation.TargetApi(29)
     @Test public void offlineCalendarSurvivesRotationAndCancelledFilePickers() throws Exception {
