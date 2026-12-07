@@ -29,7 +29,7 @@ public class TabletFlowTest {
         assertTrue("JavaScript respondeu", latch.await(10, TimeUnit.SECONDS)); return value.get();
     }
     private void tap(String selector) throws Exception {
-        String point = evaluate("(()=>{const el=document.querySelector("+org.json.JSONObject.quote(selector)+");el.scrollIntoView({behavior:'instant',block:'center'});const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth]})()");
+        String point = evaluate("(()=>{const el=document.querySelector("+org.json.JSONObject.quote(selector)+");el.scrollIntoView({behavior:'instant',block:'center'});const r=el.getBoundingClientRect();window.__qaTap='';document.addEventListener('click',event=>window.__qaTap=event.target.closest('[data-action]')?.dataset.action||event.target.tagName,{once:true,capture:true});return [r.left+r.width/2,r.top+r.height/2,innerWidth,el.dataset.action]})()");
         org.json.JSONArray coordinates = new org.json.JSONArray(point);
         final double x=coordinates.getDouble(0), y=coordinates.getDouble(1), width=coordinates.getDouble(2);
         androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withId(MainActivity.WEB_VIEW_ID)).perform(new androidx.test.espresso.action.GeneralClickAction(androidx.test.espresso.action.Tap.SINGLE, view -> {
@@ -37,6 +37,7 @@ public class TabletFlowTest {
             float scale=(view.getWidth()-view.getPaddingLeft()-view.getPaddingRight())/(float)width;
             return new float[]{origin[0]+view.getPaddingLeft()+(float)x*scale,origin[1]+view.getPaddingTop()+(float)y*scale};
         },androidx.test.espresso.action.Press.FINGER));
+        assertEquals("O toque atingiu o botão correto", org.json.JSONObject.quote(coordinates.getString(3)),evaluate("window.__qaTap"));
     }
     private void until(String condition) throws Exception {
         for (int i=0; i<100; i++) { if ("true".equals(evaluate("Boolean("+condition+")"))) return; Thread.sleep(200); }
@@ -128,6 +129,6 @@ public class TabletFlowTest {
                 assertEquals("true",evaluate("document.querySelector('#visual-calendar').contentDocument.querySelector('#year-note').value==='Teste de nota anual no tablet'"));
             } finally { Intents.release(); resolver.delete(document,null,null); }
 
-        } finally { if(scenario!=null)scenario.close(); }
+        } finally { if(scenario!=null){try{screenshot("tablet-estado-final");}catch(Exception ignored){}scenario.close();} }
     }
 }
