@@ -20,7 +20,7 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell input keyevent 82
 adb shell svc wifi disable
-adb shell svc data disable
+adb shell svc data disable || true
 gradle --no-daemon -p android :app:connectedDebugAndroidTest
 mkdir -p android-qa
 adb pull /sdcard/Android/data/br.com.matheus.vidalocal/files/. android-qa/
