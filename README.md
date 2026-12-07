@@ -32,6 +32,8 @@ As visões de anos, meses e semanas, animações, seleção de dias, notas anuai
 
 ## Aplicativo Android
 
+[Baixar VidaLocal-2.5.0.apk](downloads/VidaLocal-2.5.0.apk). Transfira o arquivo para o tablet e abra-o para instalar; se solicitado, permita a instalação por essa origem. Entre com os mesmos dados de acesso, importe seu JSON mais recente e exporte antes de sair. O APK exige Android 8 ou posterior e um Android System WebView atualizado.
+
 O projeto está em `android/`. Os arquivos públicos do site são copiados para os assets pelo comando `npm run build:android-assets`. O app abre esses arquivos pela origem HTTPS local `appassets.androidplatform.net` e funciona sem rede. Não usa file://, banco do WebView ou DOM Storage. Arquivos e imagens externos continuam dependendo da rede. A leitura em voz alta e o microfone continuam sujeitos ao suporte do sistema/navegador; os recursos de texto permanecem disponíveis. A conexão Gemini continua exclusiva do programa local com servidor.
 
 O layout aceita retrato, paisagem, rotação, toque, caneta e janelas redimensionadas. A rotação mantém a instância da sessão. Encerrar o processo pelo sistema pode descartar a memória: sempre exporte o JSON antes de deixar o aplicativo.
@@ -48,4 +50,4 @@ Use Node.js 24 e `INICIAR.cmd` no Windows ou `npm start`. A interface também us
 - `calendario/`: calendário visual completo.
 - `android/`: aplicativo que empacota a mesma versão estática.
 
-Execute `npm run check`, `npm run test:all` e `npm run build:pages`. O GitHub Pages publica a raiz de `main` com `.nojekyll`; o workflow de validação roda separadamente. Nenhum banco, JSON pessoal, chave de assinatura ou artefato de teste deve entrar no repositório.
+Execute `npm run check`, `npm run test:all` e `npm run build:pages`. O GitHub Pages publica a raiz de `main` com `.nojekyll`; o workflow de validação roda separadamente. Nenhum banco, JSON pessoal ou chave de assinatura deve entrar no repositório. A pasta downloads contém somente o APK público, seu hash e evidências geradas com dados fictícios no tablet emulado.
