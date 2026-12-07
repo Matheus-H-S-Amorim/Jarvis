@@ -1,17 +1,17 @@
 
 
-emulator-5554primary¥
+emulator-5554primary
 ó
-TabletFlowTestbr.com.matheus.vidalocal6offlineCalendarSurvivesRotationAndCancelledFilePickers2‚ı◊ÿÄµ¿√:˝ı◊ÿÄ∂‹B
-emulator-5554primary¬
-—java.lang.AssertionError: Condi√ß√£o n√£o satisfeita: document.querySelector('[data-action=export]')
+TabletFlowTestbr.com.matheus.vidalocal6offlineCalendarSurvivesRotationAndCancelledFilePickers2ç¸◊ÿ¿”œÑ:∂¸◊ÿ¿¡¿B
+emulator-5554primary˛
+Øjava.lang.AssertionError: Condi√ß√£o n√£o satisfeita: document.querySelector('#toast').textContent.includes('cancelada'); "{\"url\":\"https://appassets.androidplatform.net/assets/www/index.html#calendar/Calend%C3%A1rio%20visual\",\"ready\":\"complete\",\"runtime\":\"function\",\"text\":\"v\\nvidalocal\\nseu espa√ßo pessoal\\nVis√£o geral\\nCalend√°rio\\nAssistente\\nRotina\\nAlimenta√ß√£o\\nTreino\\nFinan√ßas\\nCasa\\nLeitura\\nIngl√™s\\nSa√∫de\\n‚òæ\\nM\\nCALEND√ÅRIO\\nSeu arquivo, com voc√™\\nAltera√ß√µes ainda n√£o exportadas\\nNenhum arquivo importado\\nExportar tudo (.json)\\nImportar JSON\\n\\nAnos, meses e semanas. Arraste para colorir, contornar e anotar.\\n\\nAmpliar calend√°rio / voltar\\nvida local ¬∑ um lugar para a sua vida\\nArquivo JSON ¬∑ exporta√ß√£o manual ¬∑ v2.5\\nExportar tudo\\nImportar\\nBloquear\"}"
 at org.junit.Assert.fail(Assert.java:89)
-at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
-at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
-java.lang.AssertionError—java.lang.AssertionError: Condi√ß√£o n√£o satisfeita: document.querySelector('[data-action=export]')
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:43)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
+java.lang.AssertionErrorØjava.lang.AssertionError: Condi√ß√£o n√£o satisfeita: document.querySelector('#toast').textContent.includes('cancelada'); "{\"url\":\"https://appassets.androidplatform.net/assets/www/index.html#calendar/Calend%C3%A1rio%20visual\",\"ready\":\"complete\",\"runtime\":\"function\",\"text\":\"v\\nvidalocal\\nseu espa√ßo pessoal\\nVis√£o geral\\nCalend√°rio\\nAssistente\\nRotina\\nAlimenta√ß√£o\\nTreino\\nFinan√ßas\\nCasa\\nLeitura\\nIngl√™s\\nSa√∫de\\n‚òæ\\nM\\nCALEND√ÅRIO\\nSeu arquivo, com voc√™\\nAltera√ß√µes ainda n√£o exportadas\\nNenhum arquivo importado\\nExportar tudo (.json)\\nImportar JSON\\n\\nAnos, meses e semanas. Arraste para colorir, contornar e anotar.\\n\\nAmpliar calend√°rio / voltar\\nvida local ¬∑ um lugar para a sua vida\\nArquivo JSON ¬∑ exporta√ß√£o manual ¬∑ v2.5\\nExportar tudo\\nImportar\\nBloquear\"}"
 at org.junit.Assert.fail(Assert.java:89)
-at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
-at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:43)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
 "Û
 
 logcatandroid›

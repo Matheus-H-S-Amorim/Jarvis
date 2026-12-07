@@ -1,5 +1,5 @@
 # proto-message: google.testing.platform.proto.api.core.TestSuiteResult
-# 2026-12-07T00:17:04.120264934Z:
+# 2026-12-07T00:30:49.007529369Z:
 test_suite_meta_data {
   scheduled_test_case_count: 1
   device {
@@ -14,12 +14,12 @@ test_result {
     test_package: "br.com.matheus.vidalocal"
     test_method: "offlineCalendarSurvivesRotationAndCancelledFilePickers"
     start_time {
-      seconds: 1796602594
-      nanos: 410000000
+      seconds: 1796603405
+      nanos: 815000000
     }
     end_time {
-      seconds: 1796602621
-      nanos: 12000000
+      seconds: 1796603446
+      nanos: 43000000
     }
     device {
       id: "emulator-5554"
@@ -28,9 +28,9 @@ test_result {
   }
   test_status: FAILED
   error {
-    error_message: "java.lang.AssertionError: Condi\303\247\303\243o n\303\243o satisfeita: document.querySelector(\'[data-action=export]\')\nat org.junit.Assert.fail(Assert.java:89)\nat br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)\n"
+    error_message: "java.lang.AssertionError: Condi\303\247\303\243o n\303\243o satisfeita: document.querySelector(\'#toast\').textContent.includes(\'cancelada\'); \"{\\\"url\\\":\\\"https://appassets.androidplatform.net/assets/www/index.html#calendar/Calend%C3%A1rio%20visual\\\",\\\"ready\\\":\\\"complete\\\",\\\"runtime\\\":\\\"function\\\",\\\"text\\\":\\\"v\\\\nvidalocal\\\\nseu espa\303\247o pessoal\\\\nVis\303\243o geral\\\\nCalend\303\241rio\\\\nAssistente\\\\nRotina\\\\nAlimenta\303\247\303\243o\\\\nTreino\\\\nFinan\303\247as\\\\nCasa\\\\nLeitura\\\\nIngl\303\252s\\\\nSa\303\272de\\\\n\342\230\276\\\\nM\\\\nCALEND\303\201RIO\\\\nSeu arquivo, com voc\303\252\\\\nAltera\303\247\303\265es ainda n\303\243o exportadas\\\\nNenhum arquivo importado\\\\nExportar tudo (.json)\\\\nImportar JSON\\\\n\\\\nAnos, meses e semanas. Arraste para colorir, contornar e anotar.\\\\n\\\\nAmpliar calend\303\241rio / voltar\\\\nvida local \302\267 um lugar para a sua vida\\\\nArquivo JSON \302\267 exporta\303\247\303\243o manual \302\267 v2.5\\\\nExportar tudo\\\\nImportar\\\\nBloquear\\\"}\"\nat org.junit.Assert.fail(Assert.java:89)\nat br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:43)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)\n"
     error_type: "java.lang.AssertionError"
-    stack_trace: "java.lang.AssertionError: Condi\303\247\303\243o n\303\243o satisfeita: document.querySelector(\'[data-action=export]\')\nat org.junit.Assert.fail(Assert.java:89)\nat br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)\n"
+    stack_trace: "java.lang.AssertionError: Condi\303\247\303\243o n\303\243o satisfeita: document.querySelector(\'#toast\').textContent.includes(\'cancelada\'); \"{\\\"url\\\":\\\"https://appassets.androidplatform.net/assets/www/index.html#calendar/Calend%C3%A1rio%20visual\\\",\\\"ready\\\":\\\"complete\\\",\\\"runtime\\\":\\\"function\\\",\\\"text\\\":\\\"v\\\\nvidalocal\\\\nseu espa\303\247o pessoal\\\\nVis\303\243o geral\\\\nCalend\303\241rio\\\\nAssistente\\\\nRotina\\\\nAlimenta\303\247\303\243o\\\\nTreino\\\\nFinan\303\247as\\\\nCasa\\\\nLeitura\\\\nIngl\303\252s\\\\nSa\303\272de\\\\n\342\230\276\\\\nM\\\\nCALEND\303\201RIO\\\\nSeu arquivo, com voc\303\252\\\\nAltera\303\247\303\265es ainda n\303\243o exportadas\\\\nNenhum arquivo importado\\\\nExportar tudo (.json)\\\\nImportar JSON\\\\n\\\\nAnos, meses e semanas. Arraste para colorir, contornar e anotar.\\\\n\\\\nAmpliar calend\303\241rio / voltar\\\\nvida local \302\267 um lugar para a sua vida\\\\nArquivo JSON \302\267 exporta\303\247\303\243o manual \302\267 v2.5\\\\nExportar tudo\\\\nImportar\\\\nBloquear\\\"}\"\nat org.junit.Assert.fail(Assert.java:89)\nat br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:43)\nat br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)\n"
   }
   output_artifact {
     label {

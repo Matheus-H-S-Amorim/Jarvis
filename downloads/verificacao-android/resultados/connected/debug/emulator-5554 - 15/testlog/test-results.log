@@ -10,29 +10,29 @@ INSTRUMENTATION_STATUS: class=br.com.matheus.vidalocal.TabletFlowTest
 INSTRUMENTATION_STATUS: current=1
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=1
-INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Condição não satisfeita: document.querySelector('[data-action=export]')
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Condição não satisfeita: document.querySelector('#toast').textContent.includes('cancelada'); "{\"url\":\"https://appassets.androidplatform.net/assets/www/index.html#calendar/Calend%C3%A1rio%20visual\",\"ready\":\"complete\",\"runtime\":\"function\",\"text\":\"v\\nvidalocal\\nseu espaço pessoal\\nVisão geral\\nCalendário\\nAssistente\\nRotina\\nAlimentação\\nTreino\\nFinanças\\nCasa\\nLeitura\\nInglês\\nSaúde\\n☾\\nM\\nCALENDÁRIO\\nSeu arquivo, com você\\nAlterações ainda não exportadas\\nNenhum arquivo importado\\nExportar tudo (.json)\\nImportar JSON\\n\\nAnos, meses e semanas. Arraste para colorir, contornar e anotar.\\n\\nAmpliar calendário / voltar\\nvida local · um lugar para a sua vida\\nArquivo JSON · exportação manual · v2.5\\nExportar tudo\\nImportar\\nBloquear\"}"
 at org.junit.Assert.fail(Assert.java:89)
-at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
-at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:43)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
 
 INSTRUMENTATION_STATUS: stream=
 Error in offlineCalendarSurvivesRotationAndCancelledFilePickers(br.com.matheus.vidalocal.TabletFlowTest):
-java.lang.AssertionError: Condição não satisfeita: document.querySelector('[data-action=export]')
+java.lang.AssertionError: Condição não satisfeita: document.querySelector('#toast').textContent.includes('cancelada'); "{\"url\":\"https://appassets.androidplatform.net/assets/www/index.html#calendar/Calend%C3%A1rio%20visual\",\"ready\":\"complete\",\"runtime\":\"function\",\"text\":\"v\\nvidalocal\\nseu espaço pessoal\\nVisão geral\\nCalendário\\nAssistente\\nRotina\\nAlimentação\\nTreino\\nFinanças\\nCasa\\nLeitura\\nInglês\\nSaúde\\n☾\\nM\\nCALENDÁRIO\\nSeu arquivo, com você\\nAlterações ainda não exportadas\\nNenhum arquivo importado\\nExportar tudo (.json)\\nImportar JSON\\n\\nAnos, meses e semanas. Arraste para colorir, contornar e anotar.\\n\\nAmpliar calendário / voltar\\nvida local · um lugar para a sua vida\\nArquivo JSON · exportação manual · v2.5\\nExportar tudo\\nImportar\\nBloquear\"}"
 at org.junit.Assert.fail(Assert.java:89)
-at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
-at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:43)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
 
 INSTRUMENTATION_STATUS: test=offlineCalendarSurvivesRotationAndCancelledFilePickers
 INSTRUMENTATION_STATUS_CODE: -2
 INSTRUMENTATION_RESULT: stream=
 
-Time: 26.632
+Time: 40.225
 There was 1 failure:
 1) offlineCalendarSurvivesRotationAndCancelledFilePickers(br.com.matheus.vidalocal.TabletFlowTest)
-java.lang.AssertionError: Condição não satisfeita: document.querySelector('[data-action=export]')
+java.lang.AssertionError: Condição não satisfeita: document.querySelector('#toast').textContent.includes('cancelada'); "{\"url\":\"https://appassets.androidplatform.net/assets/www/index.html#calendar/Calend%C3%A1rio%20visual\",\"ready\":\"complete\",\"runtime\":\"function\",\"text\":\"v\\nvidalocal\\nseu espaço pessoal\\nVisão geral\\nCalendário\\nAssistente\\nRotina\\nAlimentação\\nTreino\\nFinanças\\nCasa\\nLeitura\\nInglês\\nSaúde\\n☾\\nM\\nCALENDÁRIO\\nSeu arquivo, com você\\nAlterações ainda não exportadas\\nNenhum arquivo importado\\nExportar tudo (.json)\\nImportar JSON\\n\\nAnos, meses e semanas. Arraste para colorir, contornar e anotar.\\n\\nAmpliar calendário / voltar\\nvida local · um lugar para a sua vida\\nArquivo JSON · exportação manual · v2.5\\nExportar tudo\\nImportar\\nBloquear\"}"
 at org.junit.Assert.fail(Assert.java:89)
-at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:33)
-at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:48)
+at br.com.matheus.vidalocal.TabletFlowTest.until(TabletFlowTest.java:43)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
 
 FAILURES!!!
 Tests run: 1,  Failures: 1

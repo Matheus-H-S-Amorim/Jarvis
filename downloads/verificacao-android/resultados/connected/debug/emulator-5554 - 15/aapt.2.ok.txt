@@ -1,7 +1,7 @@
 EXECUTING: /usr/local/lib/android/sdk/build-tools/35.0.0/aapt dump badging /home/runner/work/Jarvis/Jarvis/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 CURRENT_WORKING_DIRECTORY: /home/runner/work/Jarvis/Jarvis
-START_TIME: 2026-12-07 00:17:03.334
-START_TIME-NANOS: 2026-12-07 00:17:03.334728851
+START_TIME: 2026-12-07 00:30:48.138
+START_TIME-NANOS: 2026-12-07 00:30:48.138227920
 ENVIRONMENT:
 
 *****************************************
@@ -23,7 +23,7 @@ supports-any-density: 'true'
 locales: '--_--'
 densities: '160'
 ===================
-END_TIME: 2026-12-07 00:17:03.341
-END_TIME-NANOS: 2026-12-07 00:17:03.341915452
-DURATION: 7ms
+END_TIME: 2026-12-07 00:30:48.152
+END_TIME-NANOS: 2026-12-07 00:30:48.152060932
+DURATION: 13ms
 EXIT CODE: 0
