@@ -30,7 +30,7 @@ public class TabletFlowTest {
     }
     private void until(String condition) throws Exception {
         for (int i=0; i<100; i++) { if ("true".equals(evaluate("Boolean("+condition+")"))) return; Thread.sleep(200); }
-        fail("Condição não satisfeita: "+condition);
+        fail("Condição não satisfeita: "+condition+"; "+evaluate("JSON.stringify({url:location.href,ready:document.readyState,runtime:typeof window.vidaHasUnsaved,text:document.body.innerText.slice(0,1200)})"));
     }
     private void screenshot(String name) throws Exception {
         Bitmap image = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
@@ -42,7 +42,7 @@ public class TabletFlowTest {
     @Test public void offlineCalendarSurvivesRotationAndCancelledFilePickers() throws Exception {
         scenario = ActivityScenario.launch(MainActivity.class);
         try {
-            until("document.querySelector('#vida-login-submit') && typeof crypto.subtle==='object'");
+            until("typeof window.vidaHasUnsaved==='function' && document.querySelector('#vida-login-submit') && !document.querySelector('#vida-login-submit').disabled && typeof crypto.subtle==='object'");
             scenario.onActivity(activity -> assertFalse(((WebView)activity.findViewById(MainActivity.WEB_VIEW_ID)).getSettings().getDomStorageEnabled()));
             evaluate("document.querySelector('#vida-password').value=String.fromCharCode(50,55,51,33);document.querySelector('#vida-login').requestSubmit();");
             until("document.querySelector('[data-action=export]')");
@@ -103,7 +103,7 @@ public class TabletFlowTest {
                 assertEquals("vida-local-completo",backup.getString("format"));
                 assertTrue(backup.getJSONObject("calendar").getJSONObject("yearNotes").toString().contains("Teste de nota anual no tablet"));
                 scenario.recreate();
-                until("document.querySelector('#vida-login-submit')");
+                until("typeof window.vidaHasUnsaved==='function' && document.querySelector('#vida-login-submit') && !document.querySelector('#vida-login-submit').disabled");
                 evaluate("document.querySelector('#vida-password').value=String.fromCharCode(50,55,51,33);document.querySelector('#vida-login').requestSubmit();");
                 until("document.querySelector('[data-action=import-all]')");
                 assertEquals("false",evaluate("window.vidaHasUnsaved()"));
