@@ -25,7 +25,7 @@ public class TabletFlowTest {
     private ActivityScenario<MainActivity> scenario;
     private String evaluate(String code) throws Exception {
         CountDownLatch latch = new CountDownLatch(1); AtomicReference<String> value = new AtomicReference<>();
-        scenario.onActivity(activity -> ((WebView)activity.findViewById(1001)).evaluateJavascript(code, result -> { value.set(result); latch.countDown(); }));
+        scenario.onActivity(activity -> ((WebView)activity.findViewById(MainActivity.WEB_VIEW_ID)).evaluateJavascript(code, result -> { value.set(result); latch.countDown(); }));
         assertTrue("JavaScript respondeu", latch.await(10, TimeUnit.SECONDS)); return value.get();
     }
     private void until(String condition) throws Exception {
@@ -42,7 +42,7 @@ public class TabletFlowTest {
         scenario = ActivityScenario.launch(MainActivity.class);
         try {
             until("document.querySelector('#vida-login-submit') && typeof crypto.subtle==='object'");
-            scenario.onActivity(activity -> assertFalse(((WebView)activity.findViewById(1001)).getSettings().getDomStorageEnabled()));
+            scenario.onActivity(activity -> assertFalse(((WebView)activity.findViewById(MainActivity.WEB_VIEW_ID)).getSettings().getDomStorageEnabled()));
             evaluate("document.querySelector('#vida-password').value=String.fromCharCode(50,55,51,33);document.querySelector('#vida-login').requestSubmit();");
             until("document.querySelector('[data-action=export]')");
             evaluate("document.querySelector('[data-module=calendar]').click()");
