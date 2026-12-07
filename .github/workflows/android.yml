@@ -2,7 +2,7 @@ name: Gerar APK Vida Local
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -50,3 +50,22 @@ jobs:
             android/app/build/outputs/androidTest-results/
             /tmp/vida-emulator.log
           retention-days: 30
+
+      - name: Guardar APK para download direto
+        if: always()
+        run: |
+          if [ ! -f entrega-apk/VidaLocal-2.5.0.apk ]; then exit 0; fi
+          mkdir -p downloads/verificacao-android
+          cp entrega-apk/VidaLocal-2.5.0.apk downloads/VidaLocal-2.5.0.apk
+          (cd downloads && sha256sum VidaLocal-2.5.0.apk > SHA256SUMS.txt)
+          if [ -d android-qa ]; then cp -r android-qa/. downloads/verificacao-android/; fi
+          if [ -f /tmp/vida-emulator.log ]; then cp /tmp/vida-emulator.log downloads/verificacao-android/emulator.log; fi
+          if [ -d android/app/build/outputs/androidTest-results ]; then cp -r android/app/build/outputs/androidTest-results downloads/verificacao-android/resultados; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f downloads/
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish personal Android APK and synthetic tablet verification"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
