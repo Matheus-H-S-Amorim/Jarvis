@@ -15,3 +15,13 @@ export function nativeExport(filename, json) {
     catch (error) { requests.delete(id); reject(error); }
   });
 }
+
+export const nativeStorage = !!bridge;
+export function localRequest(action, payload) {
+  const id = crypto.randomUUID();
+  return new Promise((resolve, reject) => {
+    requests.set(id, {resolve, reject});
+    try { bridge.postMessage(JSON.stringify({action, id, ...(payload ? {json: JSON.stringify(payload)} : {})})); }
+    catch (error) { requests.delete(id); reject(error); }
+  });
+}

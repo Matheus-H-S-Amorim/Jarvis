@@ -25,18 +25,22 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import org.json.JSONObject;
 import java.io.OutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import android.util.AtomicFile;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** The complete static app is bundled; records only leave memory through SAF. */
+/** The complete static app is bundled; records are stored in private app files; exports use SAF. */
 public class MainActivity extends Activity {
     public static final int WEB_VIEW_ID = View.generateViewId();
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/assets/www/index.html";
     private static final int PICK_FILE = 100, EXPORT_JSON = 101;
     private WebView web;
+    private AtomicFile localStore;
     private ValueCallback<Uri[]> fileCallback;
     private String exportJson, exportId;
     private JavaScriptReplyProxy exportReply;
@@ -45,6 +49,7 @@ public class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        localStore = new AtomicFile(new File(getFilesDir(), "vida-local-state.json"));
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(248, 248, 245));
         web.setId(WEB_VIEW_ID);
@@ -118,7 +123,7 @@ public class MainActivity extends Activity {
             }
             @Override public boolean onJsBeforeUnload(WebView view, String url, String message, JsResult result) {
                 new AlertDialog.Builder(MainActivity.this).setTitle("Alterações não exportadas")
-                    .setMessage("Exporte seu JSON antes de sair para guardar as alterações.")
+                    .setMessage("Há um formulário não salvo ou uma gravação pendente.")
                     .setPositiveButton("Continuar no app", (dialog, which) -> result.cancel())
                     .setNegativeButton("Sair sem exportar", (dialog, which) -> result.confirm())
                     .setOnCancelListener(dialog -> result.cancel()).show();
@@ -141,7 +146,29 @@ public class MainActivity extends Activity {
         try {
             JSONObject request = new JSONObject(raw);
             id = request.getString("id");
-            if (!"export".equals(request.getString("action"))) throw new Exception("Operação não reconhecida.");
+            String action = request.getString("action");
+            if ("load-local".equals(action) || "save-local".equals(action)) {
+                final String requestId = id;
+                final String json = request.optString("json", "");
+                io.execute(() -> {
+                    try {
+                        JSONObject response = new JSONObject();
+                        response.put("id", requestId); response.put("ok", true);
+                        if ("load-local".equals(action)) {
+                            response.put("json", localStore.getBaseFile().exists() || new File(localStore.getBaseFile().getPath() + ".bak").exists() ? new String(localStore.readFully(), StandardCharsets.UTF_8) : JSONObject.NULL);
+                        } else {
+                            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+                            if (bytes.length > 32 * 1024 * 1024 || !"vida-local-completo".equals(new JSONObject(json).getString("format"))) throw new Exception("Dados locais inválidos ou maiores que 32 MB.");
+                            FileOutputStream stream = localStore.startWrite();
+                            try { stream.write(bytes); stream.getFD().sync(); localStore.finishWrite(stream); }
+                            catch (Exception failure) { localStore.failWrite(stream); throw failure; }
+                        }
+                        runOnUiThread(() -> reply.postMessage(response.toString()));
+                    } catch (Exception failure) { runOnUiThread(() -> reply(reply, requestId, false, "Falha no armazenamento local. " + failure.getMessage())); }
+                });
+                return;
+            }
+            if (!"export".equals(action)) throw new Exception("Operação não reconhecida.");
             if (exportJson != null) throw new Exception("Já existe uma exportação aberta. Conclua ou cancele a anterior.");
             String filename = request.getString("filename"), json = request.getString("json");
             if (!filename.matches("vida-local-completo-[A-Za-z0-9T.\\-]+\\.json") || json.getBytes(StandardCharsets.UTF_8).length > 32 * 1024 * 1024) throw new Exception("Arquivo inválido ou maior que 32 MB.");
@@ -186,7 +213,7 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         web.evaluateJavascript("Boolean(window.vidaHasUnsaved && window.vidaHasUnsaved())", value -> {
             if ("true".equals(value)) new AlertDialog.Builder(this).setTitle("Exportou seu JSON?")
-                .setMessage("As alterações desta sessão serão descartadas ao fechar. Exporte o arquivo para guardá-las.")
+                .setMessage("Há um formulário não salvo ou uma gravação pendente. Continue no app para concluir.")
                 .setPositiveButton("Continuar no app", null).setNegativeButton("Sair sem exportar", (dialog, which) -> finish()).show();
             else finish();
         });

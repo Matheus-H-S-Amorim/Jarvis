@@ -14,5 +14,5 @@ test('a publicação inclui os dois projetos e exclui dados pessoais e código d
  execFileSync(process.execPath,['scripts/build-pages.mjs'],{cwd:root});
  const walk=async(dir,prefix='')=>{let result=[];for(const e of await readdir(dir,{withFileTypes:true})){const key=path.posix.join(prefix,e.name);result.push(key);if(e.isDirectory())result.push(...await walk(path.join(dir,e.name),key))}return result};
  const files=await walk(path.join(root,'dist'));assert.ok(files.includes('calendario/index.html'));assert.ok(files.includes('public/browser-runtime.js'));assert.ok(files.includes('lib/state.mjs'));assert.ok(!files.some(p=>/(^|\/)(data|\.git)(\/|$)|\.sqlite|backup|server\.mjs/.test(p)));
- const html=await readFile(path.join(root,'dist/index.html'),'utf8');assert.match(html,/src="\.\/public\/app.js"/);
+ const html=await readFile(path.join(root,'dist/index.html'),'utf8');assert.match(html,/src="\.\/public\/app\.js(?:\?[^\"]*)?"/);
 });
