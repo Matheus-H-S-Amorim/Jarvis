@@ -27,9 +27,9 @@ jobs:
       - name: Conferir assinatura e separar APK
         run: |
           mkdir -p entrega-apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk entrega-apk/VidaLocal-2.5.0.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs entrega-apk/VidaLocal-2.5.0.apk
-          sha256sum entrega-apk/VidaLocal-2.5.0.apk > entrega-apk/SHA256SUMS.txt
+          cp android/app/build/outputs/apk/debug/app-debug.apk entrega-apk/VidaLocal-2.7.2.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs entrega-apk/VidaLocal-2.7.2.apk
+          sha256sum entrega-apk/VidaLocal-2.7.2.apk > entrega-apk/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: VidaLocal-APK
@@ -54,11 +54,11 @@ jobs:
       - name: Guardar APK para download direto
         if: always()
         run: |
-          if [ ! -f entrega-apk/VidaLocal-2.5.0.apk ]; then exit 0; fi
+          if [ ! -f entrega-apk/VidaLocal-2.7.2.apk ]; then exit 0; fi
           rm -rf downloads/verificacao-android
           mkdir -p downloads/verificacao-android
-          cp entrega-apk/VidaLocal-2.5.0.apk downloads/VidaLocal-2.5.0.apk
-          (cd downloads && sha256sum VidaLocal-2.5.0.apk > SHA256SUMS.txt)
+          cp entrega-apk/VidaLocal-2.7.2.apk downloads/VidaLocal-2.7.2.apk
+          (cd downloads && sha256sum VidaLocal-2.7.2.apk > SHA256SUMS.txt)
           if [ -d android-qa ]; then cp -r android-qa/. downloads/verificacao-android/; fi
           if [ -f /tmp/vida-emulator.log ]; then cp /tmp/vida-emulator.log downloads/verificacao-android/emulator.log; fi
           if [ -d android/app/build/outputs/androidTest-results ]; then cp -r android/app/build/outputs/androidTest-results downloads/verificacao-android/resultados; fi

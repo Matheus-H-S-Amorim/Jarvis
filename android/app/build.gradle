@@ -6,8 +6,8 @@ android {
         applicationId 'br.com.matheus.vidalocal'
         minSdk 26
         targetSdk 35
-        versionCode 270
-        versionName '2.7.0'
+        versionCode 272
+        versionName '2.7.2'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

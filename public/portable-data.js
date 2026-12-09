@@ -3,7 +3,14 @@ import {blankState, validateState} from '../lib/state.mjs?v=notes-themes-2026120
 export const PORTABLE_FORMAT = 'vida-local-completo';
 export const MAX_FILE_BYTES = 32 * 1024 * 1024;
 export const emptyCalendar = () => ({version: 2, notes: [], lists: {}, yearNotes: {}, monthBands: [], sound: true, hideDays: false});
-export const defaultPreferences = () => ({aesthetic: 'soft', sidebarCollapsed: false, theme: 'system', moduleOrder: [], assistantMotion: 'full', restTimer: {remaining: 90, end: 0, finished: false}, workoutTimer: null});
+export const defaultGraphPreferences = () => ({theme:'system', background:null, lineColor:null, lineWidth:2, opacity:0.85, nodeSize:1, nodeColor:null, repulsion:2, attraction:2});
+export function validateGraphPreferences(input = {}) {
+  const d=defaultGraphPreferences(), v=object(input)?input:{};
+  const color=k=>validColor(v[k])?v[k]:null;
+  const number=(k,min,max)=>typeof v[k]==='number'&&Number.isFinite(v[k])?Math.max(min,Math.min(max,v[k])):d[k];
+  return {theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,background:color('background'),lineColor:color('lineColor'),lineWidth:number('lineWidth',0.5,5),opacity:number('opacity',0.1,1),nodeSize:number('nodeSize',0.5,2.5),nodeColor:color('nodeColor'),repulsion:number('repulsion',0.5,5),attraction:number('attraction',0.5,5)};
+}
+export const defaultPreferences = () => ({ocidianGraph: defaultGraphPreferences(), aesthetic: 'soft', sidebarCollapsed: false, theme: 'system', moduleOrder: [], assistantMotion: 'full', restTimer: {remaining: 90, end: 0, finished: false}, workoutTimer: null});
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const validId = value => typeof value === 'string' && value.length > 0 && value.length <= 300 && !['__proto__', 'constructor', 'prototype'].includes(value);
 const validText = (value, max = 4400) => typeof value === 'string' && value.length <= max;
@@ -57,7 +64,7 @@ export function validatePreferences(input = {}) {
   if (!object(timer) || !Number.isInteger(timer.remaining) || timer.remaining < 0 || timer.remaining > 86400 || !Number.isSafeInteger(timer.end) || timer.end < 0 || typeof timer.finished !== 'boolean') throw Error('Temporizador inválido.');
   const workout = preferences.workoutTimer;
   if (workout !== null && (!object(workout) || !Number.isSafeInteger(workout.started) || workout.started < 0 || !validId(workout.planId) || !validText(workout.name, 20000))) throw Error('Cronômetro de treino inválido.');
-  return {aesthetic: preferences.aesthetic, sidebarCollapsed: preferences.sidebarCollapsed, theme: preferences.theme, moduleOrder: [...new Set(preferences.moduleOrder)], assistantMotion: preferences.assistantMotion, restTimer: {remaining: timer.remaining, end: timer.end, finished: timer.finished}, workoutTimer: workout && {started: workout.started, planId: workout.planId, name: workout.name}};
+  return {ocidianGraph: validateGraphPreferences(preferences.ocidianGraph), aesthetic: preferences.aesthetic, sidebarCollapsed: preferences.sidebarCollapsed, theme: preferences.theme, moduleOrder: [...new Set(preferences.moduleOrder)], assistantMotion: preferences.assistantMotion, restTimer: {remaining: timer.remaining, end: timer.end, finished: timer.finished}, workoutTimer: workout && {started: workout.started, planId: workout.planId, name: workout.name}};
 }
 
 export function parseImport(payload) {

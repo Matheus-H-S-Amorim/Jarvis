@@ -26,16 +26,16 @@ jobs:
       - name: Verificar e publicar APK
         run: |
           mkdir -p downloads
-          cp android/app/build/outputs/apk/debug/app-debug.apk downloads/VidaLocal-2.7.0.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose downloads/VidaLocal-2.7.0.apk
-          (cd downloads && sha256sum VidaLocal-2.7.0.apk > VidaLocal-2.7.0.sha256)
+          cp android/app/build/outputs/apk/debug/app-debug.apk downloads/VidaLocal-2.7.2.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose downloads/VidaLocal-2.7.2.apk
+          (cd downloads && sha256sum VidaLocal-2.7.2.apk > VidaLocal-2.7.2.sha256)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f downloads/VidaLocal-2.7.0.apk downloads/VidaLocal-2.7.0.sha256
-          git commit -m "Publish updated Vida Local 2.7.0 APK"
+          git add -f downloads/VidaLocal-2.7.2.apk downloads/VidaLocal-2.7.2.sha256
+          git commit -m "Publish updated Vida Local 2.7.2 APK"
           git pull --rebase origin main
           git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         with:
-          name: VidaLocal-2.7.0
-          path: downloads/VidaLocal-2.7.0.apk
+          name: VidaLocal-2.7.2
+          path: downloads/VidaLocal-2.7.2.apk

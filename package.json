@@ -1,6 +1,6 @@
 {
   "name": "vida-local",
-  "version": "2.5.0",
+  "version": "2.7.2",
   "private": true,
   "type": "module",
   "description": "Gestor pessoal local de finanças, rotina, casa, leitura, alimentação e saúde.",
