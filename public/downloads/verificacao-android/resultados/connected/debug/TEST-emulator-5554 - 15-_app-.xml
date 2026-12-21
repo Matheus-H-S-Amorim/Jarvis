@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="br.com.matheus.vidalocal.TabletFlowTest" tests="1" failures="1" errors="0" skipped="0" time="21.993" timestamp="2026-12-07T00:43:05" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 15" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="offlineCalendarSurvivesRotationAndCancelledFilePickers" classname="br.com.matheus.vidalocal.TabletFlowTest" time="18.74">
+    <failure>org.junit.ComparisonFailure: O toque atingiu o botão correto expected:&lt;"[export]"&gt; but was:&lt;"[]"&gt;
+at org.junit.Assert.assertEquals(Assert.java:117)
+at br.com.matheus.vidalocal.TabletFlowTest.tap(TabletFlowTest.java:40)
+at br.com.matheus.vidalocal.TabletFlowTest.offlineCalendarSurvivesRotationAndCancelledFilePickers(TabletFlowTest.java:82)
+</failure>
+  </testcase>
+</testsuite>

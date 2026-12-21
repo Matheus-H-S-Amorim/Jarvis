@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ManualSession,parseImport,defaultGraphPreferences,validateGraphPreferences} from '../public/portable-data.js';
+test('graph preferences survive full JSON export and restore',()=>{const a=new ManualSession();const graph={...defaultGraphPreferences(),theme:'light',background:'#ffffff',lineColor:'#123456',nodeColor:'#abcdef',lineWidth:4,opacity:.5,nodeSize:2,repulsion:4,attraction:3};a.savePreferences({...a.preferences,ocidianGraph:graph});const b=new ManualSession();b.restore(parseImport(JSON.parse(JSON.stringify(a.snapshot().payload))));assert.deepEqual(b.preferences.ocidianGraph,graph);});
+test('old exports and invalid graph settings are safe',()=>{const a=new ManualSession(),p=a.snapshot().payload;delete p.preferences.ocidianGraph;assert.deepEqual(parseImport(p).preferences.ocidianGraph,defaultGraphPreferences());assert.deepEqual(validateGraphPreferences({theme:'bad',background:'url(x)',lineWidth:99,opacity:-1}),{...defaultGraphPreferences(),lineWidth:5,opacity:.1});});

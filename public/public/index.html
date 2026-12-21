@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="description" content="Seu espaço pessoal para cuidar da vida inteira. Local, organizado e seu.">
+  <title>Vida Local — seu espaço pessoal</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
+  <link rel="stylesheet" href="./features.css">
+  <link rel="stylesheet" href="./taskboard.css">
+  <link rel="stylesheet" href="./workout.css">
+  <meta name="vida-runtime" content="local">
+  <link rel="stylesheet" href="./portal.css?v=3.0.0">
+<link rel="stylesheet" href="./workspaces.css?v=3.0.0">
+<link rel="stylesheet" href="./upgrade.css?v=3.0.0">
+</head>
+<body class="vida-locked">
+  <section id="vida-gate" class="vida-gate" aria-label="Entrada do Vida Local"><form id="vida-login" class="vida-login"><span class="vida-gate-brand">vida<span>local</span></span><h1>Um lugar para a sua vida.</h1><p>Entre para reabrir os dados salvos neste dispositivo.</p><label for="vida-user">Usuário</label><input id="vida-user" autocomplete="username" autocapitalize="none" value="matheus" required><label for="vida-password">Senha</label><input id="vida-password" type="password" autocomplete="current-password" required><p id="vida-login-error" role="alert"></p><button class="btn primary" id="vida-login-submit" type="submit" disabled>Entrar</button><small>Salvamento automático neste dispositivo.<br>Use o backup ZIP para guardar uma cópia completa.</small></form></section>
+
+  <div id="app"><p class="loading">Preparando seu espaço…</p></div>
+  <input type="file" id="portable-file" accept="application/json,.json" hidden>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="./vendor/fflate.min.js"></script>
+<script src="./vendor/xlsx.full.min.js"></script>
+<script type="module" src="./app.js?v=3.0.0"></script>
+</body>
+</html>
