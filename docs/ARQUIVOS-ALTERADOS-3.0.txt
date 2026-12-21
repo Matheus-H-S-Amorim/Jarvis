@@ -52,3 +52,7 @@ public/workout.js
 scripts/build-pages.mjs
 sw.js
 tests/sheet-engine.test.mjs
+
+Revisão sem secrets: .github/workflows/android-quick.yml, .github/workflows/android.yml, android/app/build.gradle, README.md, LEIA-ME-PRIMEIRO.txt e documentação atualizados.
+
+Correção de upload: scripts/repair-structure.mjs, scripts/public-assets.json, scripts/build-pages.mjs, tests/integration.test.mjs, tests/structure.test.mjs e workflows/documentação atualizados.

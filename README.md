@@ -2,7 +2,7 @@
 
 Organizador pessoal com calendário visual, tarefas, notas Motion/Ocidian, Scalidraw, planilhas Excel e minigames.
 
-**Leia [docs/ATUALIZACAO-3.0.md](docs/ATUALIZACAO-3.0.md) antes de atualizar e gerar o APK.** Inclui configuração única da assinatura fixa, migração de dados e instruções de uso.
+**Leia [docs/ATUALIZACAO-3.0.md](docs/ATUALIZACAO-3.0.md) antes de atualizar e gerar o APK.** Inclui compilação sem secrets, migração de dados e instruções de uso.
 
 ## Dados e backup
 
@@ -17,7 +17,7 @@ Registros salvos são reabertos automaticamente no mesmo navegador/aparelho. No 
 
 O GitHub Pages publica a raiz de main, com `.nojekyll`. Substitua o conteúdo da raiz pelos arquivos deste projeto, incluindo `.github/`.
 
-Para o APK, configure os quatro secrets da assinatura conforme o guia e use **Actions → Gerar APK atualizado (rápido)**. O resultado será `downloads/VidaLocal-3.0.0.apk`. Este pacote contém o código, não um APK recém-compilado. Os APKs antigos em downloads são versões históricas.
+Para o APK, use **Actions → Gerar APK atualizado (rápido)**. O resultado será `downloads/VidaLocal-3.0.0.apk`. Este pacote contém o código, não um APK recém-compilado. Os APKs antigos em downloads são versões históricas.
 
 ## Desenvolvimento
 

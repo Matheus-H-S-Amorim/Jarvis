@@ -8,7 +8,7 @@ Base: ZIP enviado por Matheus, correspondente ao commit c898e579041508cd64ef68e5
 2. Extraia este ZIP. Copie **o conteúdo de Jarvis-main/** sobre a raiz do repositório, incluindo `.github`, `public`, `lib`, `android`, `scripts` e `sw.js`. Não coloque outra pasta Jarvis-main dentro do repositório.
 3. Faça commit. O GitHub Pages continua publicando a raiz de main.
 4. Após a publicação, reabra o site. Na primeira utilização desta versão no navegador, importe seu JSON antigo se ele ainda não aparecer. Depois, o salvamento é automático neste dispositivo.
-5. Para gerar o APK: configure a chave fixa abaixo e execute **Actions → Gerar APK atualizado (rápido) → Run workflow**. O resultado será `downloads/VidaLocal-3.0.0.apk`, além do artefato da execução. Não é necessário rodar os testes de emulador para essa compilação.
+5. Para gerar o APK: execute **Actions → Gerar APK atualizado (rápido) → Run workflow**. O resultado será `downloads/VidaLocal-3.0.0.apk`, além do artefato da execução. Não é necessário rodar os testes de emulador para essa compilação.
 
 ## Dados, anexos e rascunhos
 
@@ -55,34 +55,37 @@ O APK inclui código, bibliotecas e imagens. O site instala um service worker ap
 
 Ferramenta Selecionar: arraste uma caixa vazia para selecionar vários elementos; Shift adiciona/remove. Agrupar/Desagrupar faz os elementos se moverem juntos. Duplicar seleção mantém o agrupamento da cópia independente. Arraste o quadradinho inferior direito para redimensionar a seleção. Ctrl+G agrupa, Ctrl+Shift+G desagrupa e Ctrl+D duplica. Desfazer/Refazer funciona nas mudanças de grupo e geometria.
 
-## Assinatura fixa do APK — configuração única
+## APK sem secrets: assinatura automática de desenvolvimento
 
-**Uma atualização só substitui o APK instalado se usar exatamente a mesma chave da instalação existente.** Os workflows antigos geravam APK de depuração em máquinas temporárias. Este ZIP não contém essa chave privada e não pode garantir atualização sobre o APK 2.7.2 já instalado. Se você guardou a chave antiga, use-a nos secrets abaixo. Caso contrário, faça backup completo antes da migração para a nova chave; o Android poderá exigir desinstalar uma única vez. A partir da chave fixa configurada, conserve-a para todas as versões futuras.
+Esta revisão não exige VIDA_KEYSTORE_BASE64, VIDA_STORE_PASSWORD, VIDA_KEY_ALIAS nem VIDA_KEY_PASSWORD. Se esses secrets já existirem no GitHub, os workflows não os utilizam. Não é necessário criá-los nem gerar uma chave no seu computador.
 
-Crie uma chave no seu computador (Java/keytool), guarde-a em dois locais privados e não a envie ao repositório público:
+Depois de substituir os arquivos e fazer commit, execute **Actions → Gerar APK atualizado (rápido) → Run workflow**, na branch main. O workflow usa `:app:assembleDebug`; o Android Gradle Plugin cria e usa a chave padrão de desenvolvimento do ambiente de compilação. O APK continua assinado; ele não depende de uma chave privada fornecida por você.
 
-```bash
-keytool -genkeypair -v -keystore vida-local.jks -alias vidalocal -keyalg RSA -keysize 3072 -validity 10000
-base64 -w 0 vida-local.jks > vida-local-base64.txt
-```
+A assinatura pode mudar entre execuções do GitHub. Use este procedimento ao atualizar:
 
-No GitHub, Settings → Secrets and variables → Actions, crie:
+1. Na versão instalada, faça **Backup completo (.zip)**, incluindo fotos, arquivos e rascunhos, e guarde-o em Downloads ou outro local fora dos dados privados do aplicativo. Se estiver migrando de uma versão antiga sem backup ZIP, guarde primeiro seu JSON e os arquivos originais disponíveis.
+2. Confira se o backup foi salvo. Não desinstale antes disso.
+3. Desinstale a versão antiga, instale o APK recém-gerado e use **Restaurar ZIP**. Se o backup antigo for JSON, use **Importar JSON**.
+4. Confira os registros restaurados e continue o uso.
 
-- `VIDA_KEYSTORE_BASE64`: conteúdo do arquivo vida-local-base64.txt.
-- `VIDA_STORE_PASSWORD`: senha do keystore.
-- `VIDA_KEY_ALIAS`: vidalocal (ou o alias da chave antiga).
-- `VIDA_KEY_PASSWORD`: senha da chave.
+Desinstalar apaga os registros e anexos privados do app. O backup deve estar fora desses dados. Não há garantia de atualização direta sobre uma instalação anterior, porque a chave de desenvolvimento não é fixa entre ambientes. Esta compilação é para instalação direta pessoal, não para publicação na Play Store.
 
-Não coloque esses arquivos nem senhas no commit. O workflow falha claramente se os secrets estiverem ausentes, em vez de assinar com uma chave aleatória. O applicationId permanece `br.com.matheus.vidalocal`, com versionCode 300. Para futuras versões, aumente versionCode e reutilize os mesmos secrets.
+O applicationId permanece `br.com.matheus.vidalocal`, versionCode 300 e versão 3.0.0. Os recursos e o formato dos dados são os mesmos do pacote 3.0.0 anterior; esta revisão ajusta apenas a compilação, sua configuração Android e a documentação.
 
 ## Verificações desta entrega
 
-Veja `docs/VERIFICACAO-3.0.md`. O APK final será compilado pelo seu GitHub após você configurar a assinatura. Esta entrega contém o código-fonte, não um APK novo.
+Veja `docs/VERIFICACAO-3.0.md`. O APK final será compilado pelo seu GitHub sem configurar secrets. Esta entrega contém o código-fonte, não um APK novo.
 
 A descrição textual de uma tarefa mantém o limite de 20 mil caracteres; o editor informa se esse limite for excedido. Fotografias e outros anexos não consomem esse limite de texto.
 
-No PowerShell do Windows, para gerar o texto base64 após criar o keystore:
+## Correção da estrutura de upload (erro do GitHub Actions)
 
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("vida-local.jks")) | Set-Content -NoNewline vida-local-base64.txt
-```
+Uma cópia inteira do projeto dentro de `public/` cria `public/public`, `public/server.mjs` e troca o `public/index.html` pelo arquivo da raiz. Isso causa as duas falhas de integração mostradas no GitHub.
+
+**Ao enviar este pacote, abra a raiz do repositório Jarvis (aba Code), sem entrar na pasta public.** Arraste o conteúdo de `Jarvis-main/` para a raiz e faça commit, incluindo `.github/workflows` e `scripts`.
+
+Depois rode **Actions → Gerar APK atualizado (rápido) → Run workflow**. O primeiro passo identifica a cópia duplicada do próprio projeto, restaura a entrada local se necessário e remove os arquivos de projeto colocados dentro de public por engano. O workflow faz um commit dessa correção; o histórico Git conserva as versões anteriores. Ele não altera os registros guardados no navegador ou no tablet. A execução também conserva uma cópia temporária da estrutura removida no diretório temporário do runner.
+
+A lista `scripts/public-assets.json` agora define exatamente os recursos que entram no pacote estático e no APK. Arquivos extras, dados e cópias de servidor não são incluídos por uma cópia indiscriminada da pasta public. Ao desenvolver recursos novos no futuro, adicione os novos arquivos públicos nessa lista.
+
+Os testes de integração continuam ativos, incluindo uma regressão que simula o upload incorreto e confere a preservação dos arquivos válidos.

@@ -11,22 +11,9 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    signingConfigs {
-        persistent {
-            if (System.getenv('VIDA_KEYSTORE_PATH')) {
-                storeFile file(System.getenv('VIDA_KEYSTORE_PATH'))
-                storePassword System.getenv('VIDA_STORE_PASSWORD')
-                keyAlias System.getenv('VIDA_KEY_ALIAS')
-                keyPassword System.getenv('VIDA_KEY_PASSWORD')
-            }
-        }
-    }
     buildTypes {
         debug { debuggable true }
-        release {
-            minifyEnabled false
-            signingConfig signingConfigs.persistent
-        }
+        release { minifyEnabled false }
     }
 }
 dependencies {
@@ -36,12 +23,4 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test:rules:1.6.1'
     androidTestImplementation 'androidx.test.espresso:espresso-intents:3.6.1'
-}
-
-gradle.taskGraph.whenReady { graph ->
-    if (graph.allTasks.any { it.name == 'assembleRelease' || it.name == 'packageRelease' }) {
-        for (key in ['VIDA_KEYSTORE_PATH','VIDA_STORE_PASSWORD','VIDA_KEY_ALIAS','VIDA_KEY_PASSWORD']) {
-            if (!System.getenv(key)) throw new GradleException("Configure a assinatura fixa: variável ausente " + key)
-        }
-    }
 }
