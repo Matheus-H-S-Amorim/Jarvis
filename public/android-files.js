@@ -25,3 +25,4 @@ export function localRequest(action, payload) {
     catch (error) { requests.delete(id); reject(error); }
   });
 }
+export async function nativeBinaryExport(filename,blob){if(blob.size>256*1024*1024)throw Error('No APK, exporte arquivos de até 256 MB por vez.');const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));const id=crypto.randomUUID();return new Promise((resolve,reject)=>{requests.set(id,{resolve,reject});try{bridge.postMessage(JSON.stringify({action:'export-binary',id,filename,mime:blob.type||'application/octet-stream',base64:btoa(binary)}))}catch(err){requests.delete(id);reject(err)}})}

@@ -1,4 +1,4 @@
-import {state,ui,e,button,icon,panel,stat,stats,collection,addButton,actions,edit,mutate,toast,today,fmtDate} from './core.js?v=notes-themes-20261206';
+import {state,ui,e,button,icon,panel,stat,stats,collection,addButton,actions,edit,mutate,toast,today,fmtDate} from './core.js?v=3.0.0';
 export const englishTabs=['Meu inglês','Séries e filmes','Simulados DET','Calendário'];
 let calendarMonth=today().slice(0,7),kind='Todos';
 export const suggestions=[

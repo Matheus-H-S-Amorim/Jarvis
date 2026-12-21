@@ -1,4 +1,4 @@
-import {blankState, validateState} from '../lib/state.mjs?v=notes-themes-20261206';
+import {blankState, validateState} from '../lib/state.mjs?v=3.0.0';
 
 export const PORTABLE_FORMAT = 'vida-local-completo';
 export const MAX_FILE_BYTES = 32 * 1024 * 1024;

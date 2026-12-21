@@ -19,17 +19,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Preparar assinatura fixa
+        env:
+          VIDA_KEYSTORE_BASE64: ${{ secrets.VIDA_KEYSTORE_BASE64 }}
+          VIDA_STORE_PASSWORD: ${{ secrets.VIDA_STORE_PASSWORD }}
+          VIDA_KEY_ALIAS: ${{ secrets.VIDA_KEY_ALIAS }}
+          VIDA_KEY_PASSWORD: ${{ secrets.VIDA_KEY_PASSWORD }}
+        run: |
+          test -n "$VIDA_KEYSTORE_BASE64" || { echo "Configure os quatro secrets de assinatura descritos em docs/ATUALIZACAO-3.0.md"; exit 1; }
+          test -n "$VIDA_STORE_PASSWORD" && test -n "$VIDA_KEY_ALIAS" && test -n "$VIDA_KEY_PASSWORD"
+          printf '%s' "$VIDA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/vida-local.jks"
+          chmod 600 "$RUNNER_TEMP/vida-local.jks"
+          echo "VIDA_KEYSTORE_PATH=$RUNNER_TEMP/vida-local.jks" >> "$GITHUB_ENV"
       - run: npm run check
       - run: npm run test:all
       - run: npm run build:android-assets
       - name: Compilar APK e conferir Android
-        run: gradle --no-daemon -p android :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+        env:
+          VIDA_STORE_PASSWORD: ${{ secrets.VIDA_STORE_PASSWORD }}
+          VIDA_KEY_ALIAS: ${{ secrets.VIDA_KEY_ALIAS }}
+          VIDA_KEY_PASSWORD: ${{ secrets.VIDA_KEY_PASSWORD }}
+        run: gradle --no-daemon -p android :app:assembleRelease :app:assembleDebugAndroidTest :app:lintRelease
       - name: Conferir assinatura e separar APK
         run: |
           mkdir -p entrega-apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk entrega-apk/VidaLocal-2.7.2.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs entrega-apk/VidaLocal-2.7.2.apk
-          sha256sum entrega-apk/VidaLocal-2.7.2.apk > entrega-apk/SHA256SUMS.txt
+          cp android/app/build/outputs/apk/release/app-release.apk entrega-apk/VidaLocal-3.0.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs entrega-apk/VidaLocal-3.0.0.apk
+          sha256sum entrega-apk/VidaLocal-3.0.0.apk > entrega-apk/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: VidaLocal-APK
@@ -54,11 +70,11 @@ jobs:
       - name: Guardar APK para download direto
         if: always()
         run: |
-          if [ ! -f entrega-apk/VidaLocal-2.7.2.apk ]; then exit 0; fi
+          if [ ! -f entrega-apk/VidaLocal-3.0.0.apk ]; then exit 0; fi
           rm -rf downloads/verificacao-android
           mkdir -p downloads/verificacao-android
-          cp entrega-apk/VidaLocal-2.7.2.apk downloads/VidaLocal-2.7.2.apk
-          (cd downloads && sha256sum VidaLocal-2.7.2.apk > SHA256SUMS.txt)
+          cp entrega-apk/VidaLocal-3.0.0.apk downloads/VidaLocal-3.0.0.apk
+          (cd downloads && sha256sum VidaLocal-3.0.0.apk > SHA256SUMS.txt)
           if [ -d android-qa ]; then cp -r android-qa/. downloads/verificacao-android/; fi
           if [ -f /tmp/vida-emulator.log ]; then cp /tmp/vida-emulator.log downloads/verificacao-android/emulator.log; fi
           if [ -d android/app/build/outputs/androidTest-results ]; then cp -r android/app/build/outputs/androidTest-results downloads/verificacao-android/resultados; fi

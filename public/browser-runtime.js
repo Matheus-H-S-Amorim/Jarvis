@@ -1,6 +1,7 @@
-import {nativeStorage, localRequest} from './android-files.js?v=notes-themes-20261206';
-import {ManualSession, parseImport} from './portable-data.js?v=notes-themes-20261206';
-import {readPreferences, replacePreferences} from './preferences.js?v=notes-themes-20261206';
+import {storeGet,storePut,persistRequest} from './local-store.js?v=3.0.0';
+import {nativeStorage, localRequest} from './android-files.js?v=3.0.0';
+import {ManualSession, parseImport} from './portable-data.js?v=3.0.0';
+import {readPreferences, replacePreferences} from './preferences.js?v=3.0.0';
 const INITIAL_VERIFIER = '51a5361346acbd035377432a359bfc946038949d729685a09b06908252cf195b';
 let session = null, sessionSecret = '', resolveReady;
 const ready = new Promise(resolve => resolveReady = resolve);
@@ -8,12 +9,12 @@ const pendingFlushes = new Map();
 let frameDraft = false, discardPermitted = false;
 let writes = Promise.resolve(), pendingWrites = 0, storageError = false;
 function mutate(fn) {
-  if (!nativeStorage) return Promise.resolve(fn(session));
   pendingWrites++; changed();
   const operation = writes.then(async () => {
     const next = Object.assign(new ManualSession(), structuredClone(session));
     const result = fn(next);
-    await localRequest('save-local', next.snapshot().payload);
+    if(nativeStorage) await localRequest('save-local', next.snapshot().payload);
+    else await storePut('records','current',next.snapshot().payload);
     session = next; storageError = false;
     return result;
   });
@@ -35,8 +36,11 @@ document.querySelector('#vida-login')?.addEventListener('submit', async event =>
     if (nativeStorage) {
       const stored = await localRequest('load-local');
       if (stored.json !== null) session.restore(parseImport(JSON.parse(stored.json)), 'Armazenamento local');
-      replacePreferences(session.preferences);
+    } else {
+      const stored=await storeGet('records','current');
+      if(stored)session.restore(parseImport(stored),'Armazenamento local');
     }
+    replacePreferences(session.preferences);persistRequest();
     document.querySelector('#vida-password').value = '';
     document.querySelector('#vida-gate').hidden = true; document.body.classList.remove('vida-locked');
     resolveReady(); changed();
@@ -49,7 +53,7 @@ function frame() { return document.querySelector('#visual-calendar'); }
 function post(message) { frame()?.contentWindow?.postMessage(message, location.origin); }
 function changed() { document.dispatchEvent(new CustomEvent('vida:file-status', {detail: session ? {...session.status(), localError: storageError, localPending: pendingWrites > 0} : undefined})); }
 export function hasDrafts() { return frameDraft || !!document.querySelector('dialog[open] [data-manual-dirty], .page-content [data-manual-dirty]'); }
-export function hasUnsaved() { return (nativeStorage ? pendingWrites > 0 || storageError : !!session?.dirty) || hasDrafts(); }
+export function hasUnsaved() { return (pendingWrites > 0 || storageError) || hasDrafts(); }
 document.addEventListener('input', event => {
   const target = event.target;
   if (target.closest('#vida-gate') || target.matches('[type="file"],[type="search"],#month') || target.closest('.task-search-form')) return;
@@ -77,7 +81,7 @@ export async function request(path, options = {}) {
     if (path === '/api/portable/exported' && method === 'POST') { const input = JSON.parse(options.body); session.markExported(input.changes, input.filename); changed(); return Response.json({...session.status(), localError: storageError, localPending: pendingWrites > 0}); }
     if (path === '/api/portable/preview' && method === 'POST') {
       const input = JSON.parse(options.body); let payload = input.payload;
-      if (['jarvis-encrypted-v1', 'vida-local-encrypted-v1'].includes(payload?.format)) payload = await (await import('./browser-persistence.js?v=notes-themes-20261206')).decodeOldFile(payload, sessionSecret);
+      if (['jarvis-encrypted-v1', 'vida-local-encrypted-v1'].includes(payload?.format)) payload = await (await import('./browser-persistence.js?v=3.0.0')).decodeOldFile(payload, sessionSecret);
       return Response.json(parseImport(payload));
     }
     if (path === '/api/portable/import' && method === 'POST') {
@@ -87,7 +91,7 @@ export async function request(path, options = {}) {
       return Response.json({state: session.read(), status: session.status()});
     }
     if (path === '/api/portable/recover' && window.VidaLocalFiles) throw Error('Recupere os dados no navegador onde usava a versão antiga, exporte o JSON completo e importe-o neste aplicativo.');
-    if (path === '/api/portable/recover' && method === 'GET') return Response.json(await (await import('./browser-persistence.js?v=notes-themes-20261206')).recoverOldBrowser(sessionSecret));
+    if (path === '/api/portable/recover' && method === 'GET') return Response.json(await (await import('./browser-persistence.js?v=3.0.0')).recoverOldBrowser(sessionSecret));
     if (path === '/api/assistant/status') return Response.json({configured: false, browserOnly: true, model: '', models: [], callsToday: 0, dailyLimit: 0, diagnostics: {}, topics: [], storage: 'Arquivo JSON · exportação manual', keyPersistence: 'none'});
     return Response.json({error: 'Este recurso depende do programa local com servidor. Execute INICIAR.cmd para usá-lo.'}, {status: 501});
   } catch (err) { return Response.json({error: err.message}, {status: 409}); }
@@ -111,5 +115,5 @@ window.addEventListener('message', async event => {
   if (message?.type === 'jarvis:lock') document.dispatchEvent(new Event('vida:lock-request'));
 });
 window.addEventListener('beforeunload', event => { if (!discardPermitted && hasUnsaved()) { event.preventDefault(); event.returnValue = ''; } });
-window.addEventListener('pagehide', () => { sessionSecret = ''; if (!nativeStorage) session = null; });
+window.addEventListener('pagehide', () => { sessionSecret = ''; session = null; });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });

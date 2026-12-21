@@ -6,12 +6,28 @@ android {
         applicationId 'br.com.matheus.vidalocal'
         minSdk 26
         targetSdk 35
-        versionCode 272
-        versionName '2.7.2'
+        versionCode 300
+        versionName '3.0.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    buildTypes { debug { debuggable true }; release { minifyEnabled false } }
+    signingConfigs {
+        persistent {
+            if (System.getenv('VIDA_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('VIDA_KEYSTORE_PATH'))
+                storePassword System.getenv('VIDA_STORE_PASSWORD')
+                keyAlias System.getenv('VIDA_KEY_ALIAS')
+                keyPassword System.getenv('VIDA_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { debuggable true }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.persistent
+        }
+    }
 }
 dependencies {
     androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
@@ -20,4 +36,12 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test:rules:1.6.1'
     androidTestImplementation 'androidx.test.espresso:espresso-intents:3.6.1'
+}
+
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.name == 'assembleRelease' || it.name == 'packageRelease' }) {
+        for (key in ['VIDA_KEYSTORE_PATH','VIDA_STORE_PASSWORD','VIDA_KEY_ALIAS','VIDA_KEY_PASSWORD']) {
+            if (!System.getenv(key)) throw new GradleException("Configure a assinatura fixa: variável ausente " + key)
+        }
+    }
 }

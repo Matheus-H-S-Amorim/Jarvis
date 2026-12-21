@@ -15,3 +15,7 @@ android/app/src/main/assets/www/
 *.keystore
 *.jks
 *.apk
+
+vida-local-base64.txt
+*.p12
+*.pem

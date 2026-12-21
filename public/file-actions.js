@@ -1,8 +1,8 @@
-import {api} from './platform.js?v=notes-themes-20261206';
-import {actions, e, initialize, isSaving, toast, confirmAction} from './core.js?v=notes-themes-20261206';
-import {MAX_FILE_BYTES} from './portable-data.js?v=notes-themes-20261206';
-import {flushCalendar, hasUnsaved} from './browser-runtime.js?v=notes-themes-20261206';
-import {nativeExport} from './android-files.js?v=notes-themes-20261206';
+import {api} from './platform.js?v=3.0.0';
+import {actions, e, initialize, isSaving, toast, confirmAction} from './core.js?v=3.0.0';
+import {MAX_FILE_BYTES} from './portable-data.js?v=3.0.0';
+import {flushCalendar, hasUnsaved} from './browser-runtime.js?v=3.0.0';
+import {nativeExport} from './android-files.js?v=3.0.0';
 
 async function response(path, options) {
   const result = await api(path, options), value = await result.json();
@@ -27,7 +27,7 @@ export async function exportEverything() {
       try { link.click(); } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
     }
     await post('/api/portable/exported', {changes: snapshot.changes, filename});
-    toast(native ? 'JSON completo salvo no local escolhido.' : 'JSON completo gerado. Confira o arquivo em Downloads antes de fechar.');
+    toast(native ? 'JSON completo salvo no local escolhido.' : 'JSON gerado. Para levar também os anexos, use Backup completo (.zip).');
   } catch (error) { toast(error.message, true); }
   finally { exporting = false; }
 }
@@ -69,7 +69,7 @@ document.addEventListener('vida:export-all', exportEverything);
 export function updateFileStatus(status) {
   if (!status) return;
   for (const element of document.querySelectorAll('[data-file-status]')) {
-    element.textContent = window.VidaLocalFiles ? (status.localError ? 'Falha ao salvar · tente novamente' : status.localPending ? 'Salvando no tablet…' : 'Dados salvos no tablet · exporte para backup') : status.dirty ? 'Alterações ainda não exportadas' : status.lastExport ? 'Arquivo gerado · confira Downloads' : status.imported ? 'Arquivo importado · pronto para continuar' : 'Sessão vazia · importe seu JSON ou comece aqui';
+    element.textContent = status.localError?'Falha no salvamento · faça um backup':status.localPending?'Salvando…':'Salvo neste dispositivo · faça backups regularmente';
     element.dataset.dirty = String(status.dirty);
   }
   for (const element of document.querySelectorAll('[data-file-name]')) element.textContent = status.filename || 'Nenhum arquivo importado';
@@ -77,8 +77,8 @@ export function updateFileStatus(status) {
 document.addEventListener('vida:file-status', event => updateFileStatus(event.detail));
 document.addEventListener('vida:render', () => response('/api/portable/status').then(updateFileStatus).catch(() => {}));
 export function fileToolbar() {
-  return `<section class="manual-filebar" aria-label="Seu arquivo de dados"><div><strong>Seu arquivo, com você</strong><span data-file-status role="status">Na sessão aberta</span><small data-file-name></small></div><div class="manual-file-actions"><button class="btn primary" data-action="export">Exportar tudo (.json)</button><button class="btn" data-action="import-all">Importar JSON</button></div></section>`;
+  return `<section class="manual-filebar" aria-label="Seu arquivo de dados"><div><strong>Seu arquivo, com você</strong><span data-file-status role="status">Na sessão aberta</span><small data-file-name></small></div><div class="manual-file-actions"><button class="btn primary" data-action="export">Exportar tudo (.json)</button><button class="btn" data-action="import-all">Importar JSON</button><button class="btn" data-action="backup-zip">Backup completo (.zip)</button><button class="btn" data-action="backup-import">Restaurar ZIP</button></div></section>`;
 }
 export function manualSettings() {
-  return `<section class="panel"><div class="panel-head"><h2>Seu arquivo JSON</h2></div><div class="panel-body"><p>O mesmo arquivo guarda todos os registros do Vida Local, o calendário completo e suas preferências.</p><ol><li>${window.VidaLocalFiles ? "Importe seu JSON na primeira utilização ou quando quiser atualizar os dados." : "Importe o JSON mais recente ao abrir o site."}</li><li>Faça suas alterações e salve os formulários.</li><li>Toque em <b>Exportar tudo</b> e guarde o novo arquivo.</li><li>Transfira esse arquivo para o outro aparelho e importe-o lá.</li></ol><div class="button-group"><button class="btn primary" data-action="export">Exportar tudo (.json)</button><button class="btn" data-action="import-all">Importar JSON</button></div><p class="footnote">${window.VidaLocalFiles ? "Os registros salvos permanecem no tablet ao fechar o aplicativo." : "As alterações ficam só na sessão aberta. Recarregar ou fechar a página as descarta."} O site gera um novo download; ele não altera automaticamente seu JSON original. O arquivo contém seus dados em texto legível: guarde-o em local privado.</p></div></section><section class="panel"><div class="panel-head"><h2>Dados da versão anterior</h2></div><div class="panel-body"><p>Se você usava a versão que guardava dados neste navegador, recupere-os uma vez e exporte o JSON completo. Nada será gravado ou apagado no armazenamento antigo.</p><button class="btn" data-action="recover-old">Recuperar dados antigos deste navegador</button><p class="footnote">Backups antigos do Vida Local e do calendário também podem ser importados. O tipo de arquivo é conferido antes de substituir a sessão.</p></div></section>`;
+  return `<section class="panel"><div class="panel-head"><h2>Seu arquivo JSON</h2></div><div class="panel-body"><p>O mesmo arquivo guarda todos os registros do Vida Local, o calendário completo e suas preferências.</p><ol><li>${window.VidaLocalFiles ? "Importe seu JSON na primeira utilização ou quando quiser atualizar os dados." : "Os dados salvos são reabertos automaticamente neste navegador."}</li><li>Faça suas alterações e salve os formulários.</li><li>Toque em <b>Exportar tudo</b> e guarde o novo arquivo.</li><li>Transfira esse arquivo para o outro aparelho e importe-o lá.</li></ol><div class="button-group"><button class="btn primary" data-action="export">Exportar tudo (.json)</button><button class="btn" data-action="import-all">Importar JSON</button><button class="btn" data-action="backup-zip">Backup completo (.zip)</button><button class="btn" data-action="backup-import">Restaurar ZIP</button></div><p class="footnote">${window.VidaLocalFiles ? "Os registros salvos permanecem no tablet ao fechar o aplicativo." : "Os registros salvos permanecem neste navegador ao fechar ou reiniciar. Limpar os dados do site ou usar modo privado pode removê-los."} O site gera um novo download; ele não altera automaticamente seu JSON original. O arquivo contém seus dados em texto legível: guarde-o em local privado.</p></div></section><section class="panel"><div class="panel-head"><h2>Dados da versão anterior</h2></div><div class="panel-body"><p>Se você usava a versão que guardava dados neste navegador, recupere-os uma vez e exporte o JSON completo. Nada será gravado ou apagado no armazenamento antigo.</p><button class="btn" data-action="recover-old">Recuperar dados antigos deste navegador</button><p class="footnote">Backups antigos do Vida Local e do calendário também podem ser importados. O tipo de arquivo é conferido antes de substituir a sessão.</p></div></section>`;
 }

@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private AtomicFile localStore;
     private ValueCallback<Uri[]> fileCallback;
     private String exportJson, exportId;
+    private byte[] exportBytes;
     private JavaScriptReplyProxy exportReply;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
 
@@ -65,7 +66,7 @@ public class MainActivity extends Activity {
         screen.requestApplyInsets();
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(false);
+        settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true); // only URIs explicitly chosen in the picker
@@ -158,7 +159,7 @@ public class MainActivity extends Activity {
                             response.put("json", localStore.getBaseFile().exists() || new File(localStore.getBaseFile().getPath() + ".bak").exists() ? new String(localStore.readFully(), StandardCharsets.UTF_8) : JSONObject.NULL);
                         } else {
                             byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-                            if (bytes.length > 32 * 1024 * 1024 || !"vida-local-completo".equals(new JSONObject(json).getString("format"))) throw new Exception("Dados locais inválidos ou maiores que 32 MB.");
+                            if (bytes.length > 128 * 1024 * 1024 || !"vida-local-completo".equals(new JSONObject(json).getString("format"))) throw new Exception("Dados locais inválidos ou maiores que 128 MB.");
                             FileOutputStream stream = localStore.startWrite();
                             try { stream.write(bytes); stream.getFD().sync(); localStore.finishWrite(stream); }
                             catch (Exception failure) { localStore.failWrite(stream); throw failure; }
@@ -167,6 +168,16 @@ public class MainActivity extends Activity {
                     } catch (Exception failure) { runOnUiThread(() -> reply(reply, requestId, false, "Falha no armazenamento local. " + failure.getMessage())); }
                 });
                 return;
+            }
+            if ("export-binary".equals(action)) {
+                if (exportJson != null) throw new Exception("Conclua a exportação anterior.");
+                String filename = request.getString("filename");
+                if (filename.length() > 220 || filename.contains("/") || filename.contains("\\") || filename.equals(".") || filename.equals("..") || filename.matches(".*[\\x00-\\x1f].*")) throw new Exception("Nome de arquivo inválido.");
+                byte[] bytes = android.util.Base64.decode(request.getString("base64"), android.util.Base64.DEFAULT);
+                if (bytes.length > 256 * 1024 * 1024) throw new Exception("Arquivo maior que 256 MB.");
+                exportBytes = bytes; exportJson = ""; exportId = id; exportReply = reply;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, filename);
+                startActivityForResult(intent, EXPORT_JSON); return;
             }
             if (!"export".equals(action)) throw new Exception("Operação não reconhecida.");
             if (exportJson != null) throw new Exception("Já existe uma exportação aberta. Conclua ou cancele a anterior.");
@@ -178,7 +189,7 @@ public class MainActivity extends Activity {
             startActivityForResult(intent, EXPORT_JSON);
         } catch (Exception error) {
             reply(reply, id, false, error.getMessage());
-            if (id.equals(exportId)) { exportJson = null; exportId = null; exportReply = null; }
+            if (id.equals(exportId)) { exportBytes = null; exportJson = null; exportId = null; exportReply = null; }
         }
     }
     private static void reply(JavaScriptReplyProxy proxy, String id, boolean ok, String error) {
@@ -192,6 +203,7 @@ public class MainActivity extends Activity {
         }
         if (request == EXPORT_JSON && exportJson != null) {
             final String json = exportJson, id = exportId; final JavaScriptReplyProxy proxy = exportReply;
+            final byte[] binary = exportBytes; exportBytes = null;
             exportJson = null; exportId = null; exportReply = null;
             if (result != RESULT_OK || data == null || data.getData() == null) { reply(proxy, id, false, "Exportação cancelada. Suas alterações continuam nesta sessão."); return; }
             final Uri uri = data.getData();
@@ -199,7 +211,7 @@ public class MainActivity extends Activity {
                 String error = null;
                 try (OutputStream stream = getContentResolver().openOutputStream(uri, "wt")) {
                     if (stream == null) throw new Exception("Não foi possível abrir o local escolhido.");
-                    stream.write(json.getBytes(StandardCharsets.UTF_8)); stream.flush();
+                    stream.write(binary != null ? binary : json.getBytes(StandardCharsets.UTF_8)); stream.flush();
                 } catch (Exception failure) { error = "Não foi possível salvar o JSON. Tente outro local. Suas alterações continuam nesta sessão."; }
                 final String message = error;
                 runOnUiThread(() -> reply(proxy, id, message == null, message));

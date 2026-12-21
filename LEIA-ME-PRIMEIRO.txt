@@ -1,0 +1,15 @@
+VIDA LOCAL / JARVIS 3.0.0
+
+1. Exporte os dados da sua versão atual antes de atualizar. Guarde uma cópia privada.
+2. Copie o CONTEÚDO desta pasta Jarvis-main para a RAIZ do seu repositório, incluindo .github.
+3. Leia docs/ATUALIZACAO-3.0.md: explica os novos recursos e a configuração única dos 4 secrets de assinatura.
+4. Após configurar a chave fixa, rode Actions > Gerar APK atualizado (rápido).
+5. Instale o APK 3.0.0 gerado pelo seu GitHub. Nenhum APK novo foi incluído neste ZIP de código.
+
+O site agora salva automaticamente no navegador. O APK salva no aparelho.
+Backup completo ZIP leva também fotos, arquivos e rascunhos. JSON continua disponível.
+Não há sincronização entre aparelhos. Não envie seus backups pessoais ao repositório público.
+
+IMPORTANTE: só a mesma chave da instalação existente permite atualizar sobre o APK antigo.
+Se a chave antiga não estiver disponível, o Android poderá exigir uma migração com desinstalação.
+Faça backup ANTES. As próximas versões poderão reutilizar a nova chave fixa configurada.

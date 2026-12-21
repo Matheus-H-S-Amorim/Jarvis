@@ -5,6 +5,7 @@ await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true}
 await cp(path.join(root,'index.html'),path.join(output,'index.html'));
 await cp(path.join(root,'public'),path.join(output,'public'),{recursive:true,filter:source=>source!==path.join(root,'public/index.html')});
 await mkdir(path.join(output,'lib'),{recursive:true});await cp(path.join(root,'lib/state.mjs'),path.join(output,'lib/state.mjs'));
+await cp(path.join(root,'sw.js'),path.join(output,'sw.js'));
 await mkdir(path.join(output,'calendario'),{recursive:true});
 for(const name of ['index.html','app.js','style.css'])await cp(path.join(root,'calendario',name),path.join(output,'calendario',name));
 await writeFile(path.join(output,'.nojekyll'),'');

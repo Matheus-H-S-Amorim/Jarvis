@@ -1,6 +1,6 @@
-import {readPreferences,setPreference} from './preferences.js?v=notes-themes-20261206';
-import {defaultGraphPreferences,validateGraphPreferences} from './portable-data.js?v=notes-themes-20261206';
-import {state,ui,actions,e,mutate,confirmAction,toast} from './core.js?v=notes-themes-20261206';
+import {readPreferences,setPreference} from './preferences.js?v=3.0.0';
+import {defaultGraphPreferences,validateGraphPreferences} from './portable-data.js?v=3.0.0';
+import {state,ui,actions,e,mutate,confirmAction,toast} from './core.js?v=3.0.0';
 const selected={},drafts=new Map();let query='',trash=false,graph=false,localGraph=false,preview=false,collapsed=false;const tabs=new Set();
 const uid=()=>crypto.randomUUID(),pages=()=>state.notebookPages||[];
 const types={text:'Texto',h1:'Título',h2:'Subtítulo',h3:'Título 3',number:'Lista numerada',callout:'Destaque',toggle:'Recolhível',page:'Subpágina',bullet:'Lista',todo:'Tarefa',quote:'Citação',code:'Código',divider:'Divisor'};

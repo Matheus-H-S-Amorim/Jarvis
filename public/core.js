@@ -1,5 +1,5 @@
-import {api,isBrowser} from './platform.js?v=notes-themes-20261206';
-import {upgradeTasks,taskStatuses,taskPriorities,moveTask} from './task-state.js?v=notes-themes-20261206';
+import {api,isBrowser} from './platform.js?v=3.0.0';
+import {upgradeTasks,taskStatuses,taskPriorities,moveTask} from './task-state.js?v=3.0.0';
 export let state;
 export const ui={module:'overview',tab:'Meu dia',month:today().slice(0,7),week:0,search:'',book:null};
 export const actions={};
@@ -25,13 +25,19 @@ export const panel=(title,content,tone='',tools='')=>`<section class="panel ${to
 export const stat=(label,value,ico='chart',tone='',foot='')=>`<div class="stat"><div><span class="stat-label">${label}</span><strong class="${tone}">${value}</strong>${foot?`<small>${foot}</small>`:''}</div><span class="stat-icon ${tone}">${icon(ico,25)}</span></div>`;
 export const stats=items=>`<div class="stats">${items.join('')}</div>`;
 export function toast(message,error=false){const el=document.querySelector('#toast');el.textContent=message;el.className=error?'show error':'show';clearTimeout(toast.timeout);toast.timeout=setTimeout(()=>el.className='',4500)}
-export async function initialize(){const r=await api('/api/state');if(!r.ok)throw new Error('Não foi possível carregar seus dados.');state=upgradeTasks(await r.json())}
+export async function initialize(){historyBack.length=0;historyForward.length=0;const r=await api('/api/state');if(!r.ok)throw new Error('Não foi possível carregar seus dados.');state=upgradeTasks(await r.json())}
 let pending=false;
+let mutationQueue=Promise.resolve();const historyBack=[],historyForward=[];let replaying=false;
+export function mutate(fn,message){const op=mutationQueue.then(()=>performMutation(fn,message));mutationQueue=op.catch(()=>{});return op}
+export async function travelHistory(forward=false){await mutationQueue;const from=forward?historyForward:historyBack,to=forward?historyBack:historyForward;if(!from.length)return toast('Nenhuma alteração para '+(forward?'refazer.':'desfazer.'));const target=from.at(-1),old=structuredClone(state);replaying=true;const ok=await mutate(s=>{const revision=s.revision;Object.assign(s,structuredClone(target));s.revision=revision},forward?'Alteração refeita.':'Alteração desfeita.');replaying=false;if(ok){from.pop();to.push(old)}}
+actions['history-undo']=()=>travelHistory();actions['history-redo']=()=>travelHistory(true);
+document.addEventListener('keydown',ev=>{if(['excel','scalidraw'].includes(ui.module))return;if(!(ev.ctrlKey||ev.metaKey)||ev.altKey||ev.target.closest('input,textarea,[contenteditable=true],#draw-canvas,.sheet-grid'))return;if(ev.key.toLowerCase()==='z'||ev.key.toLowerCase()==='y'){ev.preventDefault();travelHistory(ev.shiftKey||ev.key.toLowerCase()==='y')}});
+
 export const isSaving=()=>pending;
-export async function mutate(fn,message='Atualizado na sessão. Exporte o JSON para guardar.'){
+async function performMutation(fn,message='Salvo no dispositivo.'){
  if(pending){toast('Aguarde o registro anterior terminar.');document.dispatchEvent(new Event('vida:render'));return false}pending=true;
- const draft=structuredClone(state);
- try{fn(draft);upgradeTasks(draft);for(const list of ['englishMedia','englishScores','englishEvents'])if(draft[list]===undefined)draft[list]=[];const response=await api('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});const result=await response.json();if(!response.ok)throw new Error(result.error);draft.revision=result.revision;state=draft;document.dispatchEvent(new Event('vida:render'));if(message)toast(message);return true}
+ const before=structuredClone(state),draft=structuredClone(state);
+ try{fn(draft);upgradeTasks(draft);for(const list of ['englishMedia','englishScores','englishEvents'])if(draft[list]===undefined)draft[list]=[];const response=await api('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});const result=await response.json();if(!response.ok)throw new Error(result.error);draft.revision=result.revision;if(!replaying){historyBack.push(before);if(historyBack.length>40)historyBack.shift();historyForward.length=0}state=draft;document.dispatchEvent(new Event('vida:render'));if(message)toast(message);return true}
  catch(err){toast(err.message,true);document.dispatchEvent(new Event('vida:render'));return false}finally{pending=false}
 }
 export const field=(name,label,type='text',extra={})=>({name,label,type,...extra});
@@ -78,6 +84,7 @@ const dialog=()=>document.querySelector('#modal');
 export function closeModal(){dialog().close()}
 function showModal(content){const el=dialog();el.innerHTML=content;el.showModal();el.querySelector('input,textarea,select,button')?.focus()}
 export function edit(list,id,defaults={}){
+ if(list==='tasks'&&actions['open-task-editor'])return actions['open-task-editor']({id,defaults});
  const schema=schemas[list];if(!schema)return;const record=id?state[list].find(r=>r.id===id):defaults;if(!record)return;
  showModal(`<form id="record-form" data-list="${list}" data-id="${e(id||'')}"><div class="modal-head"><div><span class="eyebrow">${id?'EDITAR REGISTRO':'NOVO REGISTRO'}</span><h2 id="modal-title">${schema.title}</h2></div>${button('×','close','','icon-btn')}</div>${schema.description?`<p class="form-hint">${e(schema.description)}</p>`:""}<div class="form-grid">${schema.fields.map(x=>{
  const value=record[x.name]??x.default??(x.type==='date'?today():x.type==='number'?0:'');
@@ -103,7 +110,7 @@ export function lineChart(values,labels,color='#8a72b0',currency=true){
  return `<div class="chart-line"><svg viewBox="0 0 740 185" role="img" aria-label="${e(labels.map((l,i)=>l+': '+(currency?money(values[i]):number(values[i]))).join('; '))}"><defs><linearGradient id="area-${color.replace('#','')}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".25"/><stop offset="1" stop-color="${color}" stop-opacity=".02"/></linearGradient></defs>${[0,.5,1].map(v=>`<line x1="55" x2="710" y1="${20+v*125}" y2="${20+v*125}" stroke="var(--line)"/><text x="46" y="${24+v*125}" text-anchor="end">${e(currency?number((max-v*range)/1000)+'k':number(max-v*range))}</text>`).join('')}<polygon points="55,145 ${pts} ${55+(values.length-1)*(650/Math.max(values.length-1,1))},145" fill="url(#area-${color.replace('#','')})"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5"/>${values.map((v,i)=>`<circle cx="${55+i*(650/Math.max(values.length-1,1))}" cy="${y(v)}" r="3" fill="${color}"><title>${e(labels[i])}: ${currency?money(v):number(v)}</title></circle>`).join('')}${labels.map((l,i)=>`<text x="${55+i*(650/Math.max(labels.length-1,1))}" y="174" text-anchor="middle">${e(l)}</text>`).join('')}</svg></div>`;
 }
 export function donut(entries){const total=sum(entries,'value');if(!total)return empty('Sem valores para este período.');let cursor=0;const gradient=entries.map((v,i)=>{const start=cursor;cursor+=v.value/total*100;return `${colors[i%colors.length]} ${start}% ${cursor}%`}).join(',');return `<div class="donut-layout"><div class="donut" style="background:conic-gradient(${gradient})" role="img" aria-label="${e(entries.map(v=>v.label+': '+money(v.value)).join('; '))}"><div><small>Total</small><strong>${money(total)}</strong></div></div><div class="legend">${entries.map((v,i)=>`<div><span class="color-dot" style="background:${colors[i%colors.length]}"></span><span>${e(v.label)}</span><strong>${money(v.value)}</strong></div>`).join('')}</div></div>`}
-export async function downloadJSON(){return(await import('./file-actions.js?v=notes-themes-20261206')).exportEverything()}
+export async function downloadJSON(){return(await import('./file-actions.js?v=3.0.0')).exportEverything()}
 
 actions.add=el=>edit(el.dataset.list,undefined,el.dataset.category?{categoryId:el.dataset.category}:{});
 actions.edit=el=>edit(el.dataset.list,el.dataset.id);
