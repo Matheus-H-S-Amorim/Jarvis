@@ -1,8 +1,8 @@
-import {api} from './platform.js?v=3.0.0';
-import {actions, e, initialize, isSaving, toast, confirmAction} from './core.js?v=3.0.0';
-import {MAX_FILE_BYTES} from './portable-data.js?v=3.0.0';
-import {flushCalendar, hasUnsaved} from './browser-runtime.js?v=3.0.0';
-import {nativeExport} from './android-files.js?v=3.0.0';
+import {api} from './platform.js?v=3.2.0';
+import {actions, e, initialize, isSaving, toast, confirmAction} from './core.js?v=3.2.0';
+import {MAX_FILE_BYTES} from './portable-data.js?v=3.2.0';
+import {flushCalendar, hasUnsaved} from './browser-runtime.js?v=3.2.0';
+import {nativeExport} from './android-files.js?v=3.2.0';
 
 async function response(path, options) {
   const result = await api(path, options), value = await result.json();

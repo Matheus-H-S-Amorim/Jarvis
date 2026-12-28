@@ -1,4 +1,4 @@
-import {actions,ui,e} from './core.js?v=3.0.0';
+import {actions,ui,e} from './core.js?v=3.2.0';
 let game='',timer=null,epoch=0;let memory=[],flipped=[],matched=new Set(),moves=0,locked=false;let board=Array(9).fill(''),turn='X';let snake=[],food=0,dir=1,nextDir=1,score=0,running=false;let reaction='idle',started=0,result='';
 const labels={snake:'Cobrinha',memory:'Memória',ttt:'Jogo da velha',reflex:'Reflexo'};
 function stop(){clearTimeout(timer);clearInterval(timer);timer=null;running=false;epoch++}

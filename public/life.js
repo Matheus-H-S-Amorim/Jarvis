@@ -1,4 +1,4 @@
-import {state,ui,e,icon,button,addButton,progress,panel,stat,stats,collection,sum,percent,lineChart,actions,today,fmtDate,empty,edit,mutate,toast,days,weekDates,iso,confirmAction} from './core.js?v=3.0.0';
+import {state,ui,e,icon,button,addButton,progress,panel,stat,stats,collection,sum,percent,lineChart,actions,today,fmtDate,empty,edit,mutate,toast,days,weekDates,iso,confirmAction} from './core.js?v=3.2.0';
 export const routineTabs=['Minha semana','Meu mês','Diário','Revisão','Foco'];
 export const readingTabs=['Lendo agora','Estante','Insights','Emprestados','Desafio'];
 export const healthTabs=['Meu bem-estar','Histórico','Consultas','Medicamentos'];
