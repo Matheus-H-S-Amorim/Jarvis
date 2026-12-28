@@ -1,9 +1,0 @@
-// Dedicated persistent store, separate from the legacy vaults (which are never overwritten).
-let opened;
-export function database(){return opened??=new Promise((resolve,reject)=>{const r=indexedDB.open('vida-local-v3',1);r.onupgradeneeded=()=>{for(const name of ['records','assets','drafts'])r.result.createObjectStore(name)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('Não foi possível abrir o armazenamento do dispositivo.'))})}
-export async function storeGet(name,key){const db=await database();return new Promise((res,rej)=>{const tx=db.transaction(name);const r=tx.objectStore(name).get(key);r.onsuccess=()=>res(r.result);tx.onerror=()=>rej(tx.error)})}
-export async function storePut(name,key,value){const db=await database();return new Promise((res,rej)=>{const tx=db.transaction(name,'readwrite');tx.objectStore(name).put(value,key);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error||Error('Falha ao salvar. Verifique o espaço livre.'))})}
-export async function storeDelete(name,key){const db=await database();return new Promise((res,rej)=>{const tx=db.transaction(name,'readwrite');tx.objectStore(name).delete(key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
-export async function allEntries(name){const db=await database();return new Promise((res,rej)=>{const tx=db.transaction(name),s=tx.objectStore(name),keys=s.getAllKeys(),values=s.getAll();tx.oncomplete=()=>res(keys.result.map((k,i)=>[k,values.result[i]]));tx.onerror=()=>rej(tx.error)})}
-export async function addAsset(file){if(file.size>100*1024*1024)throw Error('Cada anexo pode ter até 100 MB.');const id=crypto.randomUUID();await storePut('assets',id,{name:file.name,type:file.type||'application/octet-stream',size:file.size,blob:file});return {id,name:file.name,type:file.type||'application/octet-stream',size:file.size}}
-export const persistRequest=()=>navigator.storage?.persist?.().catch(()=>false);
