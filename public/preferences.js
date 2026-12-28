@@ -1,4 +1,4 @@
-import {defaultPreferences, validatePreferences} from './portable-data.js?v=3.2.0';
+import {defaultPreferences, validatePreferences} from './portable-data.js?v=3.3.1';
 let preferences = defaultPreferences();
 export const readPreferences = () => structuredClone(preferences);
 export function replacePreferences(value) {

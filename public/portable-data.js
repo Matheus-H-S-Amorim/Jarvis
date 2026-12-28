@@ -1,4 +1,5 @@
-import {blankState, validateState} from '../lib/state.mjs?v=3.2.0';
+import {validCover} from './cover-validation.js?v=3.3.1';
+import {blankState, validateState} from '../lib/state.mjs?v=3.3.1';
 
 export const PORTABLE_FORMAT = 'vida-local-completo';
 export const MAX_FILE_BYTES = 32 * 1024 * 1024;
@@ -10,7 +11,7 @@ export function validateGraphPreferences(input = {}) {
   const number=(k,min,max)=>typeof v[k]==='number'&&Number.isFinite(v[k])?Math.max(min,Math.min(max,v[k])):d[k];
   return {theme:['system','light','dark'].includes(v.theme)?v.theme:d.theme,background:color('background'),lineColor:color('lineColor'),lineWidth:number('lineWidth',0.5,5),opacity:number('opacity',0.1,1),nodeSize:number('nodeSize',0.5,2.5),nodeColor:color('nodeColor'),repulsion:number('repulsion',0.5,5),attraction:number('attraction',0.5,5)};
 }
-export const defaultPreferences = () => ({ocidianGraph: defaultGraphPreferences(), aesthetic: 'soft', sidebarCollapsed: false, theme: 'system', moduleOrder: [], assistantMotion: 'full', restTimer: {remaining: 90, end: 0, finished: false}, workoutTimer: null});
+export const defaultPreferences = () => ({matrixColors:{}, pageCovers:{}, ocidianGraph: defaultGraphPreferences(), aesthetic: 'soft', sidebarCollapsed: false, theme: 'system', moduleOrder: [], assistantMotion: 'full', restTimer: {remaining: 90, end: 0, finished: false}, workoutTimer: null});
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const validId = value => typeof value === 'string' && value.length > 0 && value.length <= 300 && !['__proto__', 'constructor', 'prototype'].includes(value);
 const validText = (value, max = 4400) => typeof value === 'string' && value.length <= max;
@@ -64,7 +65,9 @@ export function validatePreferences(input = {}) {
   if (!object(timer) || !Number.isInteger(timer.remaining) || timer.remaining < 0 || timer.remaining > 86400 || !Number.isSafeInteger(timer.end) || timer.end < 0 || typeof timer.finished !== 'boolean') throw Error('Temporizador inválido.');
   const workout = preferences.workoutTimer;
   if (workout !== null && (!object(workout) || !Number.isSafeInteger(workout.started) || workout.started < 0 || !validId(workout.planId) || !validText(workout.name, 20000))) throw Error('Cronômetro de treino inválido.');
-  return {ocidianGraph: validateGraphPreferences(preferences.ocidianGraph), aesthetic: preferences.aesthetic, sidebarCollapsed: preferences.sidebarCollapsed, theme: preferences.theme, moduleOrder: [...new Set(preferences.moduleOrder)], assistantMotion: preferences.assistantMotion, restTimer: {remaining: timer.remaining, end: timer.end, finished: timer.finished}, workoutTimer: workout && {started: workout.started, planId: workout.planId, name: workout.name}};
+  const pageCovers=preferences.pageCovers||{};if(typeof pageCovers!=='object'||Array.isArray(pageCovers)||Object.entries(pageCovers).some(([k,v])=>!/^[-a-z]{1,40}$/.test(k)||!validCover(v)))throw Error('Capas inválidas.');
+  const matrixColors=preferences.matrixColors||{};if(!object(matrixColors)||Object.entries(matrixColors).some(([k,v])=>! /^(low|high)-(low|high)$/.test(k)||!object(v)||Object.entries(v).some(([field,color])=>!['bg','line'].includes(field)||typeof color!=='string'||!/^#[a-f0-9]{6}$/i.test(color))))throw Error('Cores da matriz inválidas.');
+  return {matrixColors:structuredClone(matrixColors), pageCovers:{...pageCovers}, ocidianGraph: validateGraphPreferences(preferences.ocidianGraph), aesthetic: preferences.aesthetic, sidebarCollapsed: preferences.sidebarCollapsed, theme: preferences.theme, moduleOrder: [...new Set(preferences.moduleOrder)], assistantMotion: preferences.assistantMotion, restTimer: {remaining: timer.remaining, end: timer.end, finished: timer.finished}, workoutTimer: workout && {started: workout.started, planId: workout.planId, name: workout.name}};
 }
 
 export function parseImport(payload) {

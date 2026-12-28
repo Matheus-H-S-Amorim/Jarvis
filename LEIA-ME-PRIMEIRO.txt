@@ -1,10 +1,10 @@
-VIDA LOCAL / JARVIS 3.2.0
+VIDA LOCAL / JARVIS 3.3.1
 
 1. Exporte os dados da sua versão atual antes de atualizar. Guarde uma cópia privada.
 2. Copie o CONTEÚDO desta pasta Jarvis-main para a RAIZ do seu repositório, incluindo .github.
-3. Leia docs/ATUALIZACAO-3.2.md: explica os novos recursos e a geração do APK sem configurar secrets.
+3. Leia docs/ATUALIZACAO-3.3.1.md: explica os novos recursos e a geração do APK sem configurar secrets.
 4. Rode Actions > Gerar APK atualizado (rápido).
-5. Instale o APK 3.2.0 gerado pelo seu GitHub. Nenhum APK novo foi incluído neste ZIP de código.
+5. Instale o APK 3.3.1 gerado pelo seu GitHub. Nenhum APK novo foi incluído neste ZIP de código.
 
 O site agora salva automaticamente no navegador. O APK salva no aparelho.
 Backup completo ZIP leva também fotos, arquivos e rascunhos. JSON continua disponível.

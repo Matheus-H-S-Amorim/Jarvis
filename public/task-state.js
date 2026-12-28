@@ -10,7 +10,7 @@ export function upgradeTasks(value){
  if(value.taskCategories===undefined)value.taskCategories=[];
  if(value.weeklyPlan===undefined)value.weeklyPlan=[];
  for(const key of ['workoutPlans','workoutExercises','workoutSessions'])if(value[key]===undefined)value[key]=[];
- if(Array.isArray(value.tasks))for(const task of value.tasks){if(!task||typeof task!=='object')continue;if(task.status===undefined)task.status=task.done?'Feito':'Fazer';if(task.categoryId===undefined)task.categoryId='';if(task.notes===undefined)task.notes='';if(task.urgency===undefined)task.urgency='low';if(task.importance===undefined)task.importance='low';}
+ if(Array.isArray(value.tasks))for(const task of value.tasks){if(!task||typeof task!=='object')continue;if(task.status===undefined)task.status=task.done?'Feito':'Fazer';if(task.categoryId===undefined)task.categoryId='';if(task.notes===undefined)task.notes='';if(task.urgency==='medium')task.urgency='low';if(task.importance==='medium')task.importance='low';if(task.urgency===undefined)task.urgency='low';if(task.importance===undefined)task.importance='low';}
  return value;
 }
 export function moveTask(task,status){if(!taskStatuses.includes(status))throw new Error('Status inválido.');task.status=status;task.done=status==='Feito';}

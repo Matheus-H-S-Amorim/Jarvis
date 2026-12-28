@@ -1,3 +1,4 @@
+import {callExtra} from './sheet-functions.js?v=3.3.1';
 // Small deterministic spreadsheet interpreter. No eval, Function or executable imports.
 export const colName=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
 export function coord(s){const m=/^\$?([A-Z]{1,3})\$?([1-9]\d{0,5})$/i.exec(s);if(!m)throw Error('#REF!');return [m[1].toUpperCase().split('').reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1,+m[2]-1]}
@@ -21,5 +22,5 @@ if(['AND','E'].includes(name))return all.every(Boolean);if(['OR','OU'].includes(
 if(['VLOOKUP','PROCV'].includes(name)){const [key,table,c,approx=true]=vals,idx=num(c)-1;if(!Array.isArray(table)||idx<0||!Number.isInteger(idx)||idx>=table[0].length)throw Error('#REF!');let row=table.find(r=>String(r[0]).toLowerCase()===String(key).toLowerCase());if(!row&&approx)row=table.filter(r=>r[0]<=key).at(-1);if(!row)throw Error('#N/D');return row[idx]}
 if(['XLOOKUP','PROCX'].includes(name)){const [key,look,ret,missing]=vals,x=flat(look),y=flat(ret);if(x.length!==y.length)throw Error('#VALOR!');if(vals.length>4&&num(vals[4])!==0)throw Error('#VALOR!');const i=x.findIndex(v=>String(v).toLowerCase()===String(key).toLowerCase());if(i<0){if(missing!==undefined)return missing;throw Error('#N/D')}return y[i]}
 if(['INDEX','INDICE'].includes(name)){const t=vals[0],r=num(vals[1])-1,c=num(vals[2]??1)-1;if(!t?.[r]||t[r][c]===undefined)throw Error('#REF!');return t[r][c]}
-if(['MATCH','CORRESP'].includes(name)){const arr=flat(vals[1]),i=arr.findIndex(v=>v==vals[0]);if(i<0)throw Error('#N/D');return i+1}throw Error('#NOME?')}
+if(['MATCH','CORRESP'].includes(name)){const arr=flat(vals[1]),i=arr.findIndex(v=>v==vals[0]);if(i<0)throw Error('#N/D');return i+1}const extra=callExtra(name,vals);if(extra.found)return extra.value;throw Error('#NOME?')}
 return (sheet,address)=>{try{return cell(sheet,address)}catch(err){return /^#/.test(err.message)?err.message:'#VALOR!'}}}

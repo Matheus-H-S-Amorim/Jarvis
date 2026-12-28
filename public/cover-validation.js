@@ -1,0 +1,1 @@
+export function validCover(value){if(typeof value!=='string'||value.length>4096)return false;if(['organization','wellness','finance','learning','personal',...Array.from({length:15},(_,i)=>'scene-'+(i+1))].includes(value))return true;try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password}catch{return false}}

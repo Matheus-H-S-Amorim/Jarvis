@@ -1,6 +1,6 @@
-import {readPreferences,setPreference} from './preferences.js?v=3.2.0';
-import {restTimerView} from './rest-timer.js?v=3.2.0';
-import {state,ui,e,field,schemas,actions,edit,mutate,toast,panel,stats,stat,button,empty,lineChart,today,fmtDate} from './core.js?v=3.2.0';
+import {readPreferences,setPreference} from './preferences.js?v=3.3.1';
+import {restTimerView} from './rest-timer.js?v=3.3.1';
+import {state,ui,e,field,schemas,actions,edit,mutate,toast,panel,stats,stat,button,empty,lineChart,today,fmtDate} from './core.js?v=3.3.1';
 export const workoutTabs=['Painel de treino','Meus treinos','Histórico'];
 const f=field;
 const styles=['Musculação','Calistenia','Misto'];
